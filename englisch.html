@@ -238,7 +238,7 @@ main{flex:1;position:relative;min-height:0}
 
 <script>
 /* ================= Biscuit: dieselbe Zeichnung wie in MathPets (aus Lucybocca/index.html übernommen) ================= */
-const A = { corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', blaze:true, ruff:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'} };
+const A = { corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', hrx:46, hry:34, blaze:true, ruff:true, long:true, fluffbutt:true, crown:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'} };
 const ACCM = {};
 const INK = '#2d2440';
 function mix(a, b, t){
@@ -342,7 +342,7 @@ function petSVG(type, acc = {}){
   }
   switch (t.ears){
     case 'cat':    back += Pp('M28 40 L26 6 L54 24Z', ec) + Pp('M32 32 L31 14 L46 25Z', inner, true); break;
-    case 'corgi':  back += Pp('M24 44 L16 0 L52 24Z', ec) + Pp('M28 36 L23 10 L45 25Z', inner, true); break; // große Corgi-Stehohren
+    case 'corgi':  back += Pp('M26 42 C21 26 23 12 30 8 C39 12 47 20 51 28Z', ec) + Pp('M30 35 C27 25 28 17 32 14 C37 18 42 23 45 29Z', inner, true); break; // runde Corgi-Stehohren
     case 'bunny':  back += Ep(44,0,10,25,ec,-12) + Ep(44,3,5,17,inner,-12,true); break;
     case 'round':  back += Ep(28,26,12,12,ec) + Ep(28,26,6,6,t.earIn || b,0,true); break;
     case 'mouse':  back += Ep(24,30,17,17,ec) + Ep(24,30,10,10,inner,0,true); break;
@@ -375,12 +375,15 @@ function petSVG(type, acc = {}){
   /* --- Körper (stehende Tiere) --- */
   if (!blob){
     const bc = t.bodyC || c;
-    body += `<g class="foot fl">${E(47,119,9,6,feet)}</g><g class="foot fr">${E(73,119,9,6,feet)}</g>`;
+    const [flx, frx] = t.long ? [44, 90] : [47, 73]; // langer Körper: Beinchen weiter auseinander
+    body += `<g class="foot fl">${E(flx,119,9,6,feet)}</g><g class="foot fr">${E(frx,119,9,6,feet)}</g>`;
+    if (t.fluffbutt) [[100,92],[108,100],[104,110],[94,108],[98,99]].forEach(([x,y], i) => body += E(x, y, 9, 9, i % 2 ? b : bc)); // flauschiger Corgi-Po
     if (t.wool) [[44,96],[60,92],[76,96],[42,108],[78,108],[60,114]].forEach(([x,y]) => body += E(x,y,11,11,bc));
     if (t.fluffy){ // flauschiger Wolken-Körper wie ein Puschel
       for (let i=0; i<14; i++){ const a = i/14*Math.PI*2; body += E((60 + 23*Math.cos(a)).toFixed(1), (101 + 17*Math.sin(a)).toFixed(1), 9, 9, bc); }
       body += E(60,101,26,20,bc,0,true) + E(52,106,6,4,'#f4efe9',-15,true) + E(70,96,5,3.5,'#f4efe9',15,true);
-    } else body += E(60,100,25,20,bc);
+    } else if (t.long) body += E(70,104,36,17,bc); // langer Corgi-Körper
+    else body += E(60,100,25,20,bc);
     if (t.shell){
       body += E(60,101,29,21,t.shell);
       const s = mix(t.shell,'#ffffff',.3);
@@ -496,6 +499,8 @@ function petSVG(type, acc = {}){
     + S_(`M39 ${top - 3} Q60 ${top - 8} 81 ${top - 3}`, '#7a4f2a', 3.5) + E(76, top - 6, 4, 4, '#ffd23f'); // Forscherhut mit Band und Abzeichen
   if (t.pumpkin) front += P(`M55 ${top+5} C54 ${top-4} 56 ${top-12} 63 ${top-15} C67 ${top-11} 64 ${top-4} 65 ${top+5}Z`, '#6f8f3a')
     + E(76, top-3, 10, 5, '#7cc45a', -20) + S_(`M65 ${top-9} q9 -9 13 -2 q2 5 -4 5`, '#5f9e3a', 2);
+  if (t.crown) front += P(`M48 ${top+6} L46 ${top-9} L53 ${top-1} L60 ${top-12} L67 ${top-1} L74 ${top-9} L72 ${top+6}Z`, '#ffd23f')
+    + `<circle cx="46" cy="${top-9}" r="2.4" fill="#e8424f"/><circle cx="60" cy="${top-12}" r="2.4" fill="#4cc9f0"/><circle cx="74" cy="${top-9}" r="2.4" fill="#e8424f"/>`; // kleine Krone (Corgi wie bei der Queen)
   if (t.beanie) front += P(`M33 ${top+12} C32 ${top-14} 88 ${top-14} 87 ${top+12}Z`, t.beanie)
     + E(60, top+12, 29, 6, '#ffffff') + E(60, top-12, 7, 7, '#ffffff'); // Wintermütze mit Bommel
   if (t.scarf) front += P(`M34 ${hy+hry-6} Q60 ${hy+hry+6} 86 ${hy+hry-6} L86 ${hy+hry+2} Q60 ${hy+hry+14} 34 ${hy+hry+2}Z`, t.scarf)
@@ -505,7 +510,7 @@ function petSVG(type, acc = {}){
   /* --- Accessoires --- */
   let over = '';
   const em = (e, x, y, size, rot=0) => `<text class="acc-e" x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${e}</text>`;
-  const ac = (a, x, y, size, rot=0) => a.svg // eigene Zeichnung statt Emoji (Weihnachtsmütze, Geweih …)
+  const ac = (a, x, y, size, rot=0) => (size = a.size || size, y += a.dy || 0, a.svg) // eigene Zeichnung statt Emoji (Weihnachtsmütze, Geweih, Mantel …)
     ? `<svg x="${x - size/2}" y="${y - size/2}" width="${size}" height="${size}" viewBox="-50 -50 100 100" overflow="visible"><g transform="rotate(${rot})">${a.svg}</g></svg>`
     : em(a.e, x, y, size, rot);
   if (acc.neck && ACCM[acc.neck]) over += ac(ACCM[acc.neck], 60, blob ? hy+hry-8 : 92, 30);
@@ -832,11 +837,12 @@ $('#showBtn').onclick = () => {
 $('#nextBtn').onclick = () => { if (isTest()) round.n++; nextQ(); };
 
 /* ================= Test-Ende, Codes ================= */
-const EN_CODES = [ // gleiche Codes wie in MathPets (UNLOCKS) – ab 50 / 75 / 90 / 100 % im Großen Test
-  { key:'telefon', need:.5,  code:'TELEFON-3817', e:'☎️', what:'Rote Telefonzelle fürs Haus' },
-  { key:'union',   need:.75, code:'UNION-5294',   e:'👕', what:'Union-Jack-Shirt für deinen Avatar' },
-  { key:'london',  need:.9,  code:'LONDON-7462',  e:'💂', what:'Neue Welt: London' },
-  { key:'corgi',   need:1,   code:'CORGI-1958',   e:'🐶', what:'Biscuit, der Corgi' },
+const EN_CODES = [ // gleiche Codes wie in MathPets (UNLOCKS) – ab 50 / 75 / 82 / 90 / 100 % im Großen Test
+  { key:'london',   need:.5,  code:'LONDON-7462',   e:'💂', what:'Neue Welt: London' },
+  { key:'telefon',  need:.75, code:'TELEFON-3817',  e:'☎️', what:'Rote Telefonzelle fürs Haus' },
+  { key:'hermelin', need:.82, code:'HERMELIN-6630', e:'👑', what:'Königlicher Hermelinmantel für deine Tiere' },
+  { key:'union',    need:.9,  code:'UNION-5294',    e:'👕', what:'Union-Jack-Shirt für deinen Avatar' },
+  { key:'corgi',    need:1,   code:'CORGI-1958',    e:'🐶', what:'Biscuit, der Corgi' },
 ];
 const codeRows = () => EN_CODES.map(c => G.codes.includes(c.key)
   ? `<div class="row"><span class="p">${c.e}</span><span class="n">${c.what}<br><span class="code">${c.code}</span></span><button class="copy" data-code="${c.code}">📋</button></div>`

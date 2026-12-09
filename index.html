@@ -1071,7 +1071,7 @@ Object.assign(A, {
   ella: {hab:'reise', name:'Ella', label:'Entdecker-Eule', g:'die', c:'#3fb6a8', b:'#fff3d6', ears:'owl', eyeRing:true, bigEyes:true, mouth:'beak', arms:'wing', limb:'#2f9a8e', feet:'#ffa94d', explorer:true, fav:'apfel', say:'Auf zur nächsten Entdeckung! 🧭'},
   // Lucys Halloween-Wünsche: Großer Test 90 % und 95 %
   jacky: {hab:'reise', name:'Jack', label:'Leuchtkürbis', g:'der', c:'#ff9a2e', body:'blob', pumpkin:true, fy:76, eyeY:70, eyeX:17, nose:'none', mouth:'jack', fav:'muffin', say:'Buuuh! Süßes oder Saures? 🎃'},
-  corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', blaze:true, ruff:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'}, // Englisch-Trainer
+  corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', hrx:46, hry:34, blaze:true, ruff:true, long:true, fluffbutt:true, crown:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'}, // Englisch-Trainer
   esel: {hab:'reise', name:'Asinus', label:'Esel', g:'der', c:'#a9a4b8', b:'#ebe8f2', ears:'donkey', earC:'#9a95aa', inner:'#f2c9d6', hair:'#5b566b', tail:'horse', muzzle:true, nose:'nostrils', mouth:'smile', fav:'karotte', say:'I-aah! Salve! 🫏'}, // Latein-Trainer
   fledermaus: {hab:'reise', name:'Flatti', label:'Fledermaus', g:'die', c:'#8273b8', b:'#e2d9f7', ears:'bat', inner:'#ffb8d2', wings:['#5d4e94','#a99ad8'], bat:true, limb:'#6c5ca6', feet:'#5d4e94', bigEyes:true, nose:'tri', mouth:'w', fang:true, fav:'apfel', say:'Ich hänge gern kopfüber ab! 🦇'},
 });
@@ -1133,6 +1133,8 @@ const ACC = [
   {id:'geweih',        e:'🦌', name:'Rentiergeweih',   slot:'hat',  advent:12, svg:'<path d="M-14 26 C-20 6 -30 -6 -42 -18 M-25 0 C-34 0 -42 4 -48 0 M-32 -10 C-30 -22 -24 -30 -18 -36 M14 26 C20 6 30 -6 42 -18 M25 0 C34 0 42 4 48 0 M32 -10 C30 -22 24 -30 18 -36" fill="none" stroke="#6b4426" stroke-width="12" stroke-linecap="round"/><path d="M-14 26 C-20 6 -30 -6 -42 -18 M-25 0 C-34 0 -42 4 -48 0 M-32 -10 C-30 -22 -24 -30 -18 -36 M14 26 C20 6 30 -6 42 -18 M25 0 C34 0 42 4 48 0 M32 -10 C30 -22 24 -30 18 -36" fill="none" stroke="#a8724c" stroke-width="7" stroke-linecap="round"/><path d="M-30 30 Q0 18 30 30" fill="none" stroke="#e8424f" stroke-width="7" stroke-linecap="round"/>'},
   {id:'zuckerstange',  e:'🍬', name:'Zuckerstange',    slot:'side', advent:16, svg:'<path d="M12 44 L12 -18 C12 -42 -26 -42 -26 -18" fill="none" stroke="#c9d1dc" stroke-width="18" stroke-linecap="round"/><path d="M12 44 L12 -18 C12 -42 -26 -42 -26 -18" fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/><path d="M12 44 L12 -18 C12 -42 -26 -42 -26 -18" fill="none" stroke="#e8424f" stroke-width="13" stroke-dasharray="9 9"/>'},
   {id:'sternkette',    e:'🌟', name:'Sternen-Halsband',slot:'neck', advent:22},
+  // Englisch-Trainer: königlicher Hermelinmantel (größer und etwas tiefer als ein Halsband)
+  {id:'hermelin',      e:'👑', name:'Hermelinmantel', slot:'neck', code:'hermelin', size:70, dy:17, svg:'<g stroke-linejoin="round"><path d="M-14 -26 C-40 -24 -52 4 -54 48 L-21 50 C-21 18 -17 -4 -9 -16Z" fill="#b3122e" stroke="#7a0c1f" stroke-width="3"/><path d="M14 -26 C40 -24 52 4 54 48 L21 50 C21 18 17 -4 9 -16Z" fill="#b3122e" stroke="#7a0c1f" stroke-width="3"/><path d="M-9 -16 C-17 -4 -21 18 -22 49 M9 -16 C17 -4 21 18 22 49" fill="none" stroke="#d8d8e0" stroke-width="10" stroke-linecap="round"/><path d="M-9 -16 C-17 -4 -21 18 -22 49 M9 -16 C17 -4 21 18 22 49" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><path d="M-42 -30 C-22 -42 22 -42 42 -30 C42 -20 22 -16 0 -14 C-22 -16 -42 -20 -42 -30Z" fill="#ffffff" stroke="#d8d8e0" stroke-width="3"/><path d="M-30 -31 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M-16 -35 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M0 -36 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M16 -35 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M30 -31 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M-36 10 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M-38 34 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M36 10 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M38 34 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M-24 -6 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><path d="M24 -6 q1.6 3 0 5 q-1.6-2 0-5z" fill="#1d1d1d"/><circle cx="0" cy="-16" r="5" fill="#ffd23f" stroke="#c9932b" stroke-width="2"/></g>'},
 ];
 const ACCM = Object.fromEntries(ACC.map(a => [a.id, a]));
 
@@ -1205,8 +1207,9 @@ const UNLOCKS = {
   welt:  { code:'REISE-5826',  e:'🧳', title:'Neue Welt: Europa-Reise!', msg:'Eiffelturm, Kolosseum, Akropolis und mehr – besuch die neue Welt oben in der Weltenleiste.' },
   kuerbis:{ code:'KUERBIS-6208', pet:'jacky', e:'🎃', title:'Jack, der Leuchtkürbis!', msg:'Jack wohnt jetzt in der Europa-Reise. Nimm ihn hoch – er hüpft und verteilt Süßigkeiten!' },
   fleder:{ code:'FLEDER-3954', pet:'fledermaus', e:'🦇', title:'Flatti, die Fledermaus!', msg:'Flatti wohnt jetzt in der Europa-Reise. Nimm sie hoch – sie flattert unter Mond und Sternen!' },
-  // Englisch-Trainer (Großer Test 50 / 75 / 90 / 100 %)
+  // Englisch-Trainer (Großer Test: 50 % London, 75 % Telefonzelle, 82 % Hermelinmantel, 90 % Union-Jack-Shirt, 100 % Corgi)
   telefon:{ code:'TELEFON-3817', from:'en', furn:'telefonzelle', e:'☎️', title:'Die rote Telefonzelle!', msg:'Wie in London! Du findest sie beim Einrichten 🔨 im Möbel-Katalog.' },
+  hermelin:{ code:'HERMELIN-6630', from:'en', acc:'hermelin', e:'👑', title:'Der königliche Hermelinmantel!', msg:'Ein Mantel wie für Könige – zieh ihn deinen Tieren an: 🧰 → 👗 Anziehen (am Hals).' },
   union: { code:'UNION-5294', from:'en', cloth:'unionshirt', e:'👕', title:'Das Union-Jack-Shirt!', msg:'Very British! Zieh es bei deinem Avatar an: 👕 Oben.' },
   london:{ code:'LONDON-7462', from:'en', hab:'london', e:'💂', title:'Neue Welt: London!', msg:'Burg, London Eye, Tower Bridge und rote Busse – besuch die neue Welt oben in der Weltenleiste.' },
   corgi: { code:'CORGI-1958', from:'en', pet:'corgi', e:'🐶', title:'Biscuit, der Corgi!', msg:'Biscuit wohnt jetzt in London. Woof! Nimm ihn hoch – er hüpft auf seinen kurzen Beinchen!' },
@@ -1365,7 +1368,7 @@ const info = p => isMe(p) ? ME_INFO : A[p.type];
 const ridePet = () => S.ride && S.pets.find(x => x.id === S.ride);
 const curRoom = () => HAB[S.hab]?.shared ? together().room : S.room; // Zimmer, das man gerade anschaut (Haus oder Schloss)
 const meHere = () => !ridePet() && S.me.hab === S.hab && (!HAB[S.hab].indoor || S.me.room === S.room);
-const accOpen = a => a.advent ? adventHas(a.advent) : level() >= a.lvl;
+const accOpen = a => a.code ? (S.unlocks || []).includes(a.code) : a.advent ? adventHas(a.advent) : level() >= a.lvl;
 // Accessoire als Bild: eigene Zeichnung (svg) oder Emoji
 const accIcon = a => a.svg ? `<svg viewBox="-50 -50 100 100" style="width:1em;height:1em;overflow:visible;vertical-align:middle">${a.svg}</svg>` : a.e;
 const clothOpen = c => c.code ? (S.unlocks || []).includes(c.code) : c.advent ? adventHas(c.advent) : c.lvl ? level() >= c.lvl : S.avOwned.includes(c.id);
@@ -1516,7 +1519,7 @@ function petSVG(type, acc = {}){
   }
   switch (t.ears){
     case 'cat':    back += Pp('M28 40 L26 6 L54 24Z', ec) + Pp('M32 32 L31 14 L46 25Z', inner, true); break;
-    case 'corgi':  back += Pp('M24 44 L16 0 L52 24Z', ec) + Pp('M28 36 L23 10 L45 25Z', inner, true); break; // große Corgi-Stehohren
+    case 'corgi':  back += Pp('M26 42 C21 26 23 12 30 8 C39 12 47 20 51 28Z', ec) + Pp('M30 35 C27 25 28 17 32 14 C37 18 42 23 45 29Z', inner, true); break; // runde Corgi-Stehohren
     case 'bunny':  back += Ep(44,0,10,25,ec,-12) + Ep(44,3,5,17,inner,-12,true); break;
     case 'round':  back += Ep(28,26,12,12,ec) + Ep(28,26,6,6,t.earIn || b,0,true); break;
     case 'mouse':  back += Ep(24,30,17,17,ec) + Ep(24,30,10,10,inner,0,true); break;
@@ -1549,12 +1552,15 @@ function petSVG(type, acc = {}){
   /* --- Körper (stehende Tiere) --- */
   if (!blob){
     const bc = t.bodyC || c;
-    body += `<g class="foot fl">${E(47,119,9,6,feet)}</g><g class="foot fr">${E(73,119,9,6,feet)}</g>`;
+    const [flx, frx] = t.long ? [44, 90] : [47, 73]; // langer Körper: Beinchen weiter auseinander
+    body += `<g class="foot fl">${E(flx,119,9,6,feet)}</g><g class="foot fr">${E(frx,119,9,6,feet)}</g>`;
+    if (t.fluffbutt) [[100,92],[108,100],[104,110],[94,108],[98,99]].forEach(([x,y], i) => body += E(x, y, 9, 9, i % 2 ? b : bc)); // flauschiger Corgi-Po
     if (t.wool) [[44,96],[60,92],[76,96],[42,108],[78,108],[60,114]].forEach(([x,y]) => body += E(x,y,11,11,bc));
     if (t.fluffy){ // flauschiger Wolken-Körper wie ein Puschel
       for (let i=0; i<14; i++){ const a = i/14*Math.PI*2; body += E((60 + 23*Math.cos(a)).toFixed(1), (101 + 17*Math.sin(a)).toFixed(1), 9, 9, bc); }
       body += E(60,101,26,20,bc,0,true) + E(52,106,6,4,'#f4efe9',-15,true) + E(70,96,5,3.5,'#f4efe9',15,true);
-    } else body += E(60,100,25,20,bc);
+    } else if (t.long) body += E(70,104,36,17,bc); // langer Corgi-Körper
+    else body += E(60,100,25,20,bc);
     if (t.shell){
       body += E(60,101,29,21,t.shell);
       const s = mix(t.shell,'#ffffff',.3);
@@ -1670,6 +1676,8 @@ function petSVG(type, acc = {}){
     + S_(`M39 ${top - 3} Q60 ${top - 8} 81 ${top - 3}`, '#7a4f2a', 3.5) + E(76, top - 6, 4, 4, '#ffd23f'); // Forscherhut mit Band und Abzeichen
   if (t.pumpkin) front += P(`M55 ${top+5} C54 ${top-4} 56 ${top-12} 63 ${top-15} C67 ${top-11} 64 ${top-4} 65 ${top+5}Z`, '#6f8f3a')
     + E(76, top-3, 10, 5, '#7cc45a', -20) + S_(`M65 ${top-9} q9 -9 13 -2 q2 5 -4 5`, '#5f9e3a', 2);
+  if (t.crown) front += P(`M48 ${top+6} L46 ${top-9} L53 ${top-1} L60 ${top-12} L67 ${top-1} L74 ${top-9} L72 ${top+6}Z`, '#ffd23f')
+    + `<circle cx="46" cy="${top-9}" r="2.4" fill="#e8424f"/><circle cx="60" cy="${top-12}" r="2.4" fill="#4cc9f0"/><circle cx="74" cy="${top-9}" r="2.4" fill="#e8424f"/>`; // kleine Krone (Corgi wie bei der Queen)
   if (t.beanie) front += P(`M33 ${top+12} C32 ${top-14} 88 ${top-14} 87 ${top+12}Z`, t.beanie)
     + E(60, top+12, 29, 6, '#ffffff') + E(60, top-12, 7, 7, '#ffffff'); // Wintermütze mit Bommel
   if (t.scarf) front += P(`M34 ${hy+hry-6} Q60 ${hy+hry+6} 86 ${hy+hry-6} L86 ${hy+hry+2} Q60 ${hy+hry+14} 34 ${hy+hry+2}Z`, t.scarf)
@@ -1679,7 +1687,7 @@ function petSVG(type, acc = {}){
   /* --- Accessoires --- */
   let over = '';
   const em = (e, x, y, size, rot=0) => `<text class="acc-e" x="${x}" y="${y}" font-size="${size}" text-anchor="middle" dominant-baseline="central"${rot ? ` transform="rotate(${rot} ${x} ${y})"` : ''}>${e}</text>`;
-  const ac = (a, x, y, size, rot=0) => a.svg // eigene Zeichnung statt Emoji (Weihnachtsmütze, Geweih …)
+  const ac = (a, x, y, size, rot=0) => (size = a.size || size, y += a.dy || 0, a.svg) // eigene Zeichnung statt Emoji (Weihnachtsmütze, Geweih, Mantel …)
     ? `<svg x="${x - size/2}" y="${y - size/2}" width="${size}" height="${size}" viewBox="-50 -50 100 100" overflow="visible"><g transform="rotate(${rot})">${a.svg}</g></svg>`
     : em(a.e, x, y, size, rot);
   if (acc.neck && ACCM[acc.neck]) over += ac(ACCM[acc.neck], 60, blob ? hy+hry-8 : 92, 30);
@@ -3698,7 +3706,7 @@ function renderWard(){
   const inp = $('#petName'); inp.value = nameOf(p); inp.placeholder = A[p.type].name;
   $('#wardGrid').innerHTML = ACC.map(a => {
     const open = accOpen(a), on = p.acc[a.slot] === a.id;
-    return `<button class="acc ${on ? 'on' : ''} ${open ? '' : 'locked'}" data-a="${a.id}"><span class="e">${open ? accIcon(a) : a.advent ? '🗓️' : a.e}</span><small>${open ? a.name : a.advent ? 'Türchen ' + a.advent : '🔒 Level ' + a.lvl}</small></button>`;
+    return `<button class="acc ${on ? 'on' : ''} ${open ? '' : 'locked'}" data-a="${a.id}"><span class="e">${open ? accIcon(a) : a.advent ? '🗓️' : a.code ? '🔒' : a.e}</span><small>${open ? a.name : a.advent ? 'Türchen ' + a.advent : a.code ? lockShort(a.code) : '🔒 Level ' + a.lvl}</small></button>`;
   }).join('');
   $('#wardPets .wp.on')?.scrollIntoView({ inline:'center', block:'nearest' });
 }
@@ -3709,7 +3717,7 @@ $('#wardPets').addEventListener('click', e => {
 $('#wardGrid').addEventListener('click', e => {
   const b = e.target.closest('.acc'); if (!b) return;
   const a = ACCM[b.dataset.a], p = wardSel();
-  if (!accOpen(a)){ SFX.no(); retrigger(b, 'shake'); toast(a.advent ? `Das steckt hinter Türchen ${a.advent} im Adventskalender 🗓️` : `${a.e} ${a.name} gibt es ab Level ${a.lvl}!`); return; }
+  if (!accOpen(a)){ SFX.no(); retrigger(b, 'shake'); toast(a.code ? lockLong(a.code, `${a.e} ${a.name}`) : a.advent ? `Das steckt hinter Türchen ${a.advent} im Adventskalender 🗓️` : `${a.e} ${a.name} gibt es ab Level ${a.lvl}!`); return; }
   if (p.acc[a.slot] === a.id) delete p.acc[a.slot]; else p.acc[a.slot] = a.id;
   S.sel = p.id;
   SFX.dress(); save(); renderWard();
@@ -3805,10 +3813,11 @@ function grantUnlock(key){
   $('#giftStage').innerHTML = giftPet ? `<div class="reveal-pet">${petNode(giftPet, 0)}</div>`
     : u.furn ? `<div class="reveal-pet" style="font-size:110px;width:auto;line-height:1;font-family:var(--emoji)">${FURN[u.furn].html || FURN[u.furn].e}</div>`
     : u.cloth ? `<div class="reveal-pet">${avatarSVG({ ...S.av, [CL[u.cloth].slot]:u.cloth })}</div>`
+    : u.acc ? `<div class="reveal-pet">${petSVG((S.pets.find(p => p.type === 'corgi') || S.pets[0]).type, { [ACCM[u.acc].slot]:u.acc })}</div>`
     : `<div class="reveal-pet" style="font-size:96px;width:auto;line-height:1;font-family:var(--emoji)">${u.e}</div>`;
   $('#giftTitle').textContent = u.title; $('#giftMsg').textContent = u.msg;
   $('#giftBtns').innerHTML = `<button class="btn alt" data-a="quiz">Weiter rechnen</button>` + (u.furn ? `<button class="btn" data-a="build">Einrichten 🔨</button>`
-    : u.cloth ? `<button class="btn" data-a="avatar:${CL[u.cloth].slot}">Anziehen 🪞</button>` : `<button class="btn" data-a="world">Hinreisen ${u.bruch ? '🔮' : '🧳'}</button>`);
+    : u.cloth ? `<button class="btn" data-a="avatar:${CL[u.cloth].slot}">Anziehen 🪞</button>` : u.acc ? `<button class="btn" data-a="ward">Anziehen 👗</button>` : `<button class="btn" data-a="world">Hinreisen ${u.bruch ? '🔮' : '🧳'}</button>`);
   $('#giftModal').classList.add('open');
   SFX.gift(); confetti(innerWidth / 2, innerHeight / 3, 60);
 }
