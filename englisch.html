@@ -524,15 +524,74 @@ function petSVG(type, acc = {}){
    [Infinitive, Simple Past, Past Participle, Deutsch] – mehrere richtige Formen mit „/“ trennen (was/were),
    mehrere Bedeutungen mit Komma (bekommen, werden). */
 const LISTS = [
-  { id:'probe', title:'Probe-Liste', verbs:[ // Platzhalter, bis die richtige Liste da ist
+  { id:'liste1', title:'Irregular Verbs', verbs:[ // Lucys Liste (67 Verben)
     ['be','was/were','been','sein'],
-    ['go','went','gone','gehen'],
-    ['see','saw','seen','sehen'],
-    ['eat','ate','eaten','essen'],
-    ['take','took','taken','nehmen'],
-    ['write','wrote','written','schreiben'],
+    ['begin','began','begun','beginnen'],
+    ['break','broke','broken','brechen, zerbrechen'],
+    ['bring','brought','brought','bringen'],
+    ['build','built','built','bauen'],
     ['buy','bought','bought','kaufen'],
+    ['catch','caught','caught','fangen'],
+    ['choose','chose','chosen','wählen, aussuchen'],
+    ['come','came','come','kommen'],
+    ['cost','cost','cost','kosten'],
+    ['cut','cut','cut','schneiden'],
+    ['do','did','done','tun, machen'],
+    ['draw','drew','drawn','zeichnen'],
     ['drink','drank','drunk','trinken'],
+    ['drive','drove','driven','fahren'],
+    ['eat','ate','eaten','essen'],
+    ['fall','fell','fallen','fallen'],
+    ['feed','fed','fed','füttern'],
+    ['feel','felt','felt','fühlen'],
+    ['fight','fought','fought','kämpfen'],
+    ['find','found','found','finden'],
+    ['fly','flew','flown','fliegen'],
+    ['forget','forgot','forgotten','vergessen'],
+    ['freeze','froze','frozen','frieren, gefrieren'],
+    ['get','got','got/gotten','bekommen, werden'],
+    ['give','gave','given','geben'],
+    ['go','went','gone','gehen'],
+    ['have','had','had','haben'],
+    ['hear','heard','heard','hören'],
+    ['hit','hit','hit','schlagen, treffen'],
+    ['hold','held','held','halten'],
+    ['keep','kept','kept','behalten'],
+    ['know','knew','known','wissen, kennen'],
+    ['lead','led','led','führen'],
+    ['learn','learnt/learned','learnt/learned','lernen'],
+    ['leave','left','left','verlassen, abfahren'],
+    ['let','let','let','lassen'],
+    ['lie','lay','lain','liegen'],
+    ['lose','lost','lost','verlieren'],
+    ['make','made','made','machen'],
+    ['mean','meant','meant','bedeuten, meinen'],
+    ['meet','met','met','treffen'],
+    ['pay','paid','paid','bezahlen'],
+    ['put','put','put','setzen, stellen, legen'],
+    ['read','read','read','lesen'],
+    ['ride','rode','ridden','reiten, fahren'],
+    ['run','ran','run','rennen, laufen'],
+    ['sell','sold','sold','verkaufen'],
+    ['send','sent','sent','schicken'],
+    ['set','set','set','setzen'],
+    ['shut','shut','shut','schließen'],
+    ['sing','sang','sung','singen'],
+    ['sit','sat','sat','sitzen'],
+    ['sleep','slept','slept','schlafen'],
+    ['speak','spoke','spoken','sprechen'],
+    ['stand','stood','stood','stehen'],
+    ['steal','stole','stolen','stehlen'],
+    ['swim','swam','swum','schwimmen'],
+    ['take','took','taken','nehmen'],
+    ['teach','taught','taught','unterrichten, lehren'],
+    ['tell','told','told','erzählen, sagen'],
+    ['think','thought','thought','denken'],
+    ['understand','understood','understood','verstehen'],
+    ['wake','woke','woken','aufwachen, wecken'],
+    ['wear','wore','worn','tragen (Kleidung)'],
+    ['win','won','won','gewinnen'],
+    ['write','wrote','written','schreiben'],
   ]},
 ];
 const VERBS = LISTS.flatMap(L => L.verbs.map(([inf, past, pp, de]) => ({ id:L.id + ':' + inf, list:L.id, inf, past, pp, de })));
@@ -545,6 +604,7 @@ let G;
 try { G = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { G = {}; }
 G = Object.assign({ sound:true, k:{}, lists:LISTS.map(l => l.id), formsFrom:'en', meaning:'mix', best:0, codes:[], name:'' }, G);
 if (!G.name){ try { G.name = JSON.parse(localStorage.getItem('latein-v1'))?.name || JSON.parse(localStorage.getItem('geo-v1'))?.name || ''; } catch {} } // gleicher Spitzname wie in den anderen Trainern
+G.lists = G.lists.filter(id => LISTS.some(l => l.id === id)); if (!G.lists.length) G.lists = LISTS.map(l => l.id); // alte/umbenannte Listen: dann alle nehmen
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const know = id => G.k[id] ||= { past:0, pp:0, de:0, row:0 };
 const starsOf = id => { const k = know(id); return (k.past > 0) + (k.pp > 0) + (k.de > 0); };
@@ -620,6 +680,9 @@ function checkDe(v, input){
   return false;
 }
 const showForm = s => s.replace(/\//g, ' / ');
+// Passt das Deutsch auch zu einem anderen Verb der Auswahl? Dann gibt es einen Tipp mit dem Anfangsbuchstaben
+const deWords = v => v.de.replace(/\(.*?\)/g, '').split(',').map(x => normDe(x)).filter(Boolean);
+const deHint = v => { const mine = deWords(v); return pool().some(o => o !== v && deWords(o).some(w => mine.includes(w))) ? `Tipp: fängt mit „${v.inf[0]}“ an` : ''; };
 
 /* ================= Startseite ================= */
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu') renderMenu(); }
@@ -694,9 +757,9 @@ function nextQ(){
   $('#qcard').className = 'qcard'; $('#feedback').textContent = ''; $('#nextRow').hidden = true; $('#askRow').hidden = false;
   $('#qWord').classList.toggle('de', kind === 'all' || kind === 'de2en');
   if (kind === 'forms'){ $('#qType').textContent = 'Wie heißen die Formen?'; $('#qWord').textContent = v.inf; $('#qSub').textContent = v.de; }
-  else if (kind === 'all'){ $('#qType').textContent = 'Wie heißt das auf Englisch – alle drei Formen?'; $('#qWord').textContent = v.de; $('#qSub').textContent = ''; }
+  else if (kind === 'all'){ $('#qType').textContent = 'Wie heißt das auf Englisch – alle drei Formen?'; $('#qWord').textContent = v.de; $('#qSub').textContent = deHint(v); }
   else if (kind === 'en2de'){ $('#qType').textContent = 'Was heißt das auf Deutsch?'; $('#qWord').textContent = v.inf; $('#qSub').textContent = ''; }
-  else { $('#qType').textContent = 'Wie heißt das auf Englisch?'; $('#qWord').textContent = v.de; $('#qSub').textContent = '(Infinitive)'; }
+  else { $('#qType').textContent = 'Wie heißt das auf Englisch?'; $('#qWord').textContent = v.de; $('#qSub').textContent = deHint(v) || '(Infinitive)'; }
   if (choice){
     $('#fields').innerHTML = ''; $('#choices').hidden = false; $('#okBtn').hidden = true;
     const others = shuffle(pool().filter(o => o !== v)).slice(0, 3), label = o => kind === 'en2de' ? o.de : o.inf;
@@ -808,7 +871,7 @@ function showCard(){
   if (!deck.length){ toast('Alle Karten geschafft! 🎉'); SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 50); show('menu'); return; }
   const v = deck[0];
   $('#flip').classList.remove('turned'); $('#cardBtns').hidden = true; $('#cardHint').hidden = false;
-  $('#cardFront').innerHTML = `<small>Deutsch</small><div class="word de">${esc(v.de)}</div><small>Wie heißen die drei Formen?</small>`;
+  $('#cardFront').innerHTML = `<small>Deutsch</small><div class="word de">${esc(v.de)}</div><small>${deHint(v) ? esc(deHint(v)) + ' · ' : ''}Wie heißen die drei Formen?</small>`;
   setTimeout(() => { $('#cardBack').innerHTML = `<small>${esc(v.de)}</small><div class="forms3"><span>Infinitive</span><span>Simple Past</span><span>Past Participle</span><div>${esc(v.inf)}</div><div>${esc(showForm(v.past))}</div><div>${esc(showForm(v.pp))}</div></div>`; }, 250);
   $('#cardInfo').textContent = `${cardDone} geschafft · noch ${deck.length}`;
 }
