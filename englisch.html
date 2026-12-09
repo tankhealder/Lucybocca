@@ -524,15 +524,15 @@ function petSVG(type, acc = {}){
    [Infinitive, Simple Past, Past Participle, Deutsch] – mehrere richtige Formen mit „/“ trennen (was/were),
    mehrere Bedeutungen mit Komma (bekommen, werden). */
 const LISTS = [
-  { id:'liste1', title:'Irregular Verbs', verbs:[ // Lucys Liste (67 Verben)
+  { id:'liste1', title:'Irregular Verbs', verbs:[ // Lucys Liste (69 Verben)
     ['be','was/were','been','sein'],
     ['begin','began','begun','beginnen'],
-    ['break','broke','broken','brechen, zerbrechen'],
+    ['break','broke','broken','(zer)brechen'],
     ['bring','brought','brought','bringen'],
     ['build','built','built','bauen'],
     ['buy','bought','bought','kaufen'],
     ['catch','caught','caught','fangen'],
-    ['choose','chose','chosen','wählen, aussuchen'],
+    ['choose','chose','chosen','(aus)wählen'],
     ['come','came','come','kommen'],
     ['cost','cost','cost','kosten'],
     ['cut','cut','cut','schneiden'],
@@ -543,12 +543,12 @@ const LISTS = [
     ['eat','ate','eaten','essen'],
     ['fall','fell','fallen','fallen'],
     ['feed','fed','fed','füttern'],
-    ['feel','felt','felt','fühlen'],
-    ['fight','fought','fought','kämpfen'],
+    ['feel','felt','felt','(sich) fühlen'],
+    ['fight','fought','fought','kämpfen/raufen'],
     ['find','found','found','finden'],
     ['fly','flew','flown','fliegen'],
     ['forget','forgot','forgotten','vergessen'],
-    ['freeze','froze','frozen','frieren, gefrieren'],
+    ['freeze','froze','frozen','(ge)frieren'],
     ['get','got','got/gotten','bekommen, werden'],
     ['give','gave','given','geben'],
     ['go','went','gone','gehen'],
@@ -560,20 +560,22 @@ const LISTS = [
     ['know','knew','known','wissen, kennen'],
     ['lead','led','led','führen'],
     ['learn','learnt/learned','learnt/learned','lernen'],
-    ['leave','left','left','verlassen, abfahren'],
+    ['leave','left','left','(ver)lassen'],
     ['let','let','let','lassen'],
     ['lie','lay','lain','liegen'],
     ['lose','lost','lost','verlieren'],
     ['make','made','made','machen'],
     ['mean','meant','meant','bedeuten, meinen'],
-    ['meet','met','met','treffen'],
-    ['pay','paid','paid','bezahlen'],
+    ['meet','met','met','(sich) treffen'],
+    ['pay','paid','paid','(be)zahlen'],
     ['put','put','put','setzen, stellen, legen'],
     ['read','read','read','lesen'],
     ['ride','rode','ridden','reiten, fahren'],
     ['run','ran','run','rennen, laufen'],
+    ['say','said','said','sagen'],
+    ['see','saw','seen','sehen'],
     ['sell','sold','sold','verkaufen'],
-    ['send','sent','sent','schicken'],
+    ['send','sent','sent','(ab)schicken'],
     ['set','set','set','setzen'],
     ['shut','shut','shut','schließen'],
     ['sing','sang','sung','singen'],
@@ -668,7 +670,13 @@ function checkEn(answer, input){
   if (tries.every(t => alts.includes(t))) return 'ok';
   return tries.some(t => alts.some(a => a.length > 3 && lev(a, t) <= 1)) ? 'close' : false;
 }
-const deAnswers = v => { const out = new Set(); v.de.split(',').map(s => s.trim()).forEach(m => { out.add(normDe(m)); if (/^sich /.test(m)) out.add(normDe(m.slice(5))); }); return [...out]; };
+const deAnswers = v => { // „(zer)brechen“ → brechen und zerbrechen; „(sich) fühlen“ → fühlen und sich fühlen; „kämpfen/raufen“ → beides
+  const out = new Set();
+  v.de.split(/[,\/]/).map(x => x.trim()).filter(Boolean).forEach(m => {
+    [m.replace(/[()]/g, ''), m.replace(/\(.*?\)/g, ' ')].forEach(f => { out.add(normDe(f)); if (/^\s*sich /.test(f)) out.add(normDe(f.replace(/^\s*sich /, ''))); });
+  });
+  return [...out].filter(Boolean);
+};
 function checkDe(v, input){
   const tries = input.split(/[,;]| und /).map(normDe).filter(Boolean), ans = deAnswers(v);
   if (!tries.length) return false;
@@ -681,7 +689,7 @@ function checkDe(v, input){
 }
 const showForm = s => s.replace(/\//g, ' / ');
 // Passt das Deutsch auch zu einem anderen Verb der Auswahl? Dann gibt es einen Tipp mit dem Anfangsbuchstaben
-const deWords = v => v.de.replace(/\(.*?\)/g, '').split(',').map(x => normDe(x)).filter(Boolean);
+const deWords = v => deAnswers(v).filter(w => !/^sich /.test(w));
 const deHint = v => { const mine = deWords(v); return pool().some(o => o !== v && deWords(o).some(w => mine.includes(w))) ? `Tipp: fängt mit „${v.inf[0]}“ an` : ''; };
 
 /* ================= Startseite ================= */
