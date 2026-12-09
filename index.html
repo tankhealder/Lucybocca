@@ -161,6 +161,7 @@ main{flex:1;position:relative;min-height:0}
 @media (max-width:480px){.chatbar .qe:nth-of-type(n+3){display:none}}
 .scene.urzeit{background:linear-gradient(#ffb47a,#ffe0b5 44%,#a8cf6e 44%,#7fb24f)}
 .scene.reise{background:linear-gradient(#7fc8ff,#d8f1ff 44%,#b8e6a0 44%,#93cf7a)}
+.scene.london{background:linear-gradient(#9fb6cf,#dfe7ef 44%,#a9d79a 44%,#86c277)} /* London: grauer Himmel, grüne Parks */
 .scene.winter{background:linear-gradient(#2e3c86,#7d8fe0 44%,#f6f9ff 44%,#dde8f7)} /* Winterwunderland: Abendhimmel, Schnee */
 /* Zauberglobus (Möbelstück, nur mit Code): dreht sich und leuchtet */
 .zglobe{display:block;width:.9em;height:1.18em;position:relative}
@@ -714,6 +715,7 @@ html.still *,html.still *::before,html.still *::after{animation-play-state:pause
   <div class="gogrid learn">
     <a class="gobtn" href="rechenweg.html"><span>📝</span><b>Rechenweg-Werkstatt<small>Brüche und Kommazahlen Schritt für Schritt</small></b></a>
     <a class="gobtn" href="latein.html"><span>🏛️</span><b>Latein-Trainer<small>Vokabeln, Konjugation &amp; Deklination</small></b></a>
+    <a class="gobtn" href="englisch.html"><span>💂</span><b>Englisch-Trainer<small>Irregular verbs: go – went – gone</small></b></a>
     <a class="gobtn" href="geo.html"><span>🧭</span><b>Europa-Entdecker<small>Meere, Flüsse, Gebirge, Städte</small></b></a>
     <a class="gobtn" href="tiergenerator.html"><span>🎡</span><b>Tiergenerator<small>Glücksrad mit deinen Tieren</small></b></a>
   </div>
@@ -768,6 +770,9 @@ const HABS = [
   // Bruch-Abenteuer: öffnet sich mit der ersten richtigen Abenteuer-Aufgabe (bruch in UNLOCKS, keine Codes)
   { id:'zahlenwald', name:'Zahlen-Zauberwald', e:'🔮', lvl:99, code:'zwald', hills:['#4b9a83','#3d8a73'], fx:'sparkle',
     decos:[['🌲',6,52,100],['🌲',93,52,92],['🍄',14,86,40],['🔮',78,60,30],['🌙',84,12,40],['🍄',68,92,30],['🧪',42,94,28],['📜',56,90,26],['✨',30,44,20],['🌲',24,47,50],['🍄',88,74,24],['⭐',20,14,20],['⭐',56,8,16]] },
+  // Englisch-Trainer (Code ab 90 %)
+  { id:'london', name:'London', e:'💂', lvl:99, code:'london', hills:['#9ed98a','#8ccd78'], fx:'clouds',
+    decos:[['🏰',18,50,84],['🎡',82,50,88],['🏛️',50,50,60],['💂',10,88,36],['🚌',64,90,44],['☂️',40,91,28],['🫖',88,91,26],['🌹',28,93,22],['🚕',78,88,28],['👑',50,12,22]] },
   { id:'reise', name:'Europa-Reise', e:'🧳', lvl:99, code:'welt', hills:['#9fdc8a','#8fd17a'], sun:true, fx:'clouds',
     decos:[['🗼',14,52,96],['🏟️',36,56,62],['🏛️',58,52,58],['🕌',84,52,78],['🎡',70,58,52],['⛵',48,47,26],['🌷',22,88,30],['🚂',62,90,36],['🧳',90,92,30],['🗺️',8,90,30]] },
 ];
@@ -898,6 +903,7 @@ const FURN_LIST = [
   {id:'schneemann', e:'⛄', name:'Schneemann', s:18, gift:true},
   // Superspecial: nur mit Freischaltcode aus dem Europa-Entdecker (Großer Test ab 50 %)
   {id:'zauberglobus', e:'🌍', html:'<span class="zglobe"><i></i></span>', name:'Zauberglobus', s:26, code:'globus'},
+  {id:'telefonzelle', e:'☎️', name:'Rote Telefonzelle', s:30, code:'telefon', html:'<svg viewBox="0 0 60 120" style="width:.5em;height:1em;overflow:visible;display:block"><g stroke="#8e0b1f" stroke-width="2.5" stroke-linejoin="round"><path d="M8 22 Q30 6 52 22 L52 116 L8 116Z" fill="#d7192f"/><rect x="12" y="22" width="36" height="9" rx="2" fill="#1d1d1d"/><rect x="15" y="38" width="30" height="58" rx="2" fill="#bfe3f7"/><path d="M15 57 L45 57 M15 77 L45 77 M25 38 L25 96 M35 38 L35 96" stroke="#d7192f" stroke-width="3"/><rect x="4" y="112" width="52" height="6" rx="2" fill="#a8121f"/><circle cx="30" cy="12" r="3.5" fill="#ffd23f"/></g><text x="30" y="29.5" font-size="6.5" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">TELEPHONE</text></svg>'}, // Englisch-Trainer
   {id:'chaiselongue', e:'🛋️', name:'Römische Chaiselongue', s:24, code:'lectus', seat:LIE([-.12,.2], .55), html:'<svg viewBox="0 0 160 100" style="width:1.6em;height:1em;overflow:visible;display:block"><g stroke="#9a6a14" stroke-width="3" stroke-linejoin="round"><path d="M22 76 C18 86 20 94 28 96 L34 96 C34 88 32 82 34 76Z" fill="#e0aa3e"/><path d="M126 76 C124 82 122 88 122 96 L128 96 C136 94 138 86 134 76Z" fill="#e0aa3e"/><rect x="10" y="62" width="142" height="18" rx="8" fill="#e0aa3e"/><rect x="14" y="48" width="136" height="20" rx="10" fill="#c8333f" stroke="#8f1f2a"/><path d="M14 66 C2 44 8 18 30 14 C44 12 48 26 40 32 C32 38 28 46 32 60Z" fill="#c8333f" stroke="#8f1f2a"/><path d="M30 20 C38 18 42 26 36 28" fill="none" stroke="#ffd23f" stroke-width="3"/><ellipse cx="34" cy="46" rx="15" ry="9" fill="#ffd23f" stroke="#c9932b"/></g><path d="M20 71 L148 71" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 5"/></svg>'}, // Latein-Trainer
   // Adventskalender (advent = Türchen)
   {id:'adventskranz',    e:'🕯️', name:'Adventskranz',      s:18, advent:3,  html:'<svg viewBox="0 0 100 100" style="width:1em;height:1em;overflow:visible;display:block"><ellipse cx="50" cy="74" rx="46" ry="17" fill="#2f8f4e" stroke="#1d5e33" stroke-width="3"/><ellipse cx="50" cy="72" rx="28" ry="8" fill="#1d5e33"/><rect x="17" y="46" width="10" height="28" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="22" cy="40" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="22" cy="42" rx="2" ry="3.5" fill="#fff6c4"/><rect x="35" y="40" width="10" height="34" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="40" cy="34" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="40" cy="36" rx="2" ry="3.5" fill="#fff6c4"/><rect x="55" y="40" width="10" height="34" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="60" cy="34" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="60" cy="36" rx="2" ry="3.5" fill="#fff6c4"/><rect x="73" y="46" width="10" height="28" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="78" cy="40" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="78" cy="42" rx="2" ry="3.5" fill="#fff6c4"/><circle cx="12" cy="72" r="3.5" fill="#e8424f"/><circle cx="30" cy="86" r="3.5" fill="#e8424f"/><circle cx="50" cy="90" r="3.5" fill="#e8424f"/><circle cx="70" cy="86" r="3.5" fill="#e8424f"/><circle cx="88" cy="72" r="3.5" fill="#e8424f"/></svg>'},
@@ -1065,6 +1071,7 @@ Object.assign(A, {
   ella: {hab:'reise', name:'Ella', label:'Entdecker-Eule', g:'die', c:'#3fb6a8', b:'#fff3d6', ears:'owl', eyeRing:true, bigEyes:true, mouth:'beak', arms:'wing', limb:'#2f9a8e', feet:'#ffa94d', explorer:true, fav:'apfel', say:'Auf zur nächsten Entdeckung! 🧭'},
   // Lucys Halloween-Wünsche: Großer Test 90 % und 95 %
   jacky: {hab:'reise', name:'Jack', label:'Leuchtkürbis', g:'der', c:'#ff9a2e', body:'blob', pumpkin:true, fy:76, eyeY:70, eyeX:17, nose:'none', mouth:'jack', fav:'muffin', say:'Buuuh! Süßes oder Saures? 🎃'},
+  corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', blaze:true, ruff:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'}, // Englisch-Trainer
   esel: {hab:'reise', name:'Asinus', label:'Esel', g:'der', c:'#a9a4b8', b:'#ebe8f2', ears:'donkey', earC:'#9a95aa', inner:'#f2c9d6', hair:'#5b566b', tail:'horse', muzzle:true, nose:'nostrils', mouth:'smile', fav:'karotte', say:'I-aah! Salve! 🫏'}, // Latein-Trainer
   fledermaus: {hab:'reise', name:'Flatti', label:'Fledermaus', g:'die', c:'#8273b8', b:'#e2d9f7', ears:'bat', inner:'#ffb8d2', wings:['#5d4e94','#a99ad8'], bat:true, limb:'#6c5ca6', feet:'#5d4e94', bigEyes:true, nose:'tri', mouth:'w', fang:true, fav:'apfel', say:'Ich hänge gern kopfüber ab! 🦇'},
 });
@@ -1098,7 +1105,7 @@ const MOVE = {
   einhorn:'gallop', schildi:'slow', pferd:'gallop',
   greif:'gold', pegasus:'party', ptera:'fly', phoenix:'blaze',
   trex:'stomp', mammut:'stomp', brachio:'slow',
-  kaenguru:'hop', capybara:'slow', koala:'slow', ella:'explore', jacky:'spook', zifferfuchs:'magic', kommahase:'hop', bruchdrache:'fraction', fledermaus:'night', esel:'gallop',
+  kaenguru:'hop', capybara:'slow', koala:'slow', ella:'explore', jacky:'spook', zifferfuchs:'magic', kommahase:'hop', bruchdrache:'fraction', fledermaus:'night', esel:'gallop', corgi:'hop',
   rentier:'xmasfly', lebki:'cookie', schneeeule:'snowfly', schneemann:'slow',
   oktopus:'swim', wal:'swim', narwal:'swim', robbe:'swim', kugelfisch:'puff', krabbe:'crab',
 };
@@ -1181,6 +1188,7 @@ const CLOTHES = [
   {id:'zauberstab', slot:'extra', name:'Zauberstab',       lvl:17, e:'🪄'},
   {id:'drachenfluegel', slot:'extra', name:'Drachenflügel',gift:true, style:'dragonwings', c:'#f4cdbd'},
   {id:'ballon',     slot:'extra', name:'Luftballon',       gift:true, style:'balloon'},
+  {id:'unionshirt',   slot:'top', name:'Union-Jack-Shirt',  code:'union', style:'union', c:'#1f3a93', c2:'#c8102e'}, // Englisch-Trainer
   {id:'lorbeerkranz', slot:'hat', name:'Lorbeerkranz',     code:'laurus', style:'laurel'}, // Latein-Trainer
   {id:'zauberhut',  slot:'hat', name:'Zahlen-Zauberhut',   code:'zhut', style:'wizard'}, // Bruch-Abenteuer 75 %
   // Adventskalender
@@ -1197,10 +1205,15 @@ const UNLOCKS = {
   welt:  { code:'REISE-5826',  e:'🧳', title:'Neue Welt: Europa-Reise!', msg:'Eiffelturm, Kolosseum, Akropolis und mehr – besuch die neue Welt oben in der Weltenleiste.' },
   kuerbis:{ code:'KUERBIS-6208', pet:'jacky', e:'🎃', title:'Jack, der Leuchtkürbis!', msg:'Jack wohnt jetzt in der Europa-Reise. Nimm ihn hoch – er hüpft und verteilt Süßigkeiten!' },
   fleder:{ code:'FLEDER-3954', pet:'fledermaus', e:'🦇', title:'Flatti, die Fledermaus!', msg:'Flatti wohnt jetzt in der Europa-Reise. Nimm sie hoch – sie flattert unter Mond und Sternen!' },
+  // Englisch-Trainer (Großer Test 50 / 75 / 90 / 100 %)
+  telefon:{ code:'TELEFON-3817', from:'en', furn:'telefonzelle', e:'☎️', title:'Die rote Telefonzelle!', msg:'Wie in London! Du findest sie beim Einrichten 🔨 im Möbel-Katalog.' },
+  union: { code:'UNION-5294', from:'en', cloth:'unionshirt', e:'👕', title:'Das Union-Jack-Shirt!', msg:'Very British! Zieh es bei deinem Avatar an: 👕 Oben.' },
+  london:{ code:'LONDON-7462', from:'en', hab:'london', e:'💂', title:'Neue Welt: London!', msg:'Burg, London Eye, Tower Bridge und rote Busse – besuch die neue Welt oben in der Weltenleiste.' },
+  corgi: { code:'CORGI-1958', from:'en', pet:'corgi', e:'🐶', title:'Biscuit, der Corgi!', msg:'Biscuit wohnt jetzt in London. Woof! Nimm ihn hoch – er hüpft auf seinen kurzen Beinchen!' },
   // Latein-Trainer (Großer Test 50 / 75 / 100 %)
-  lectus:{ code:'LECTUS-2471', furn:'chaiselongue', e:'🛋️', title:'Die römische Chaiselongue!', msg:'Zum Liegen wie die alten Römer. Du findest sie beim Einrichten 🔨 im Möbel-Katalog.' },
-  laurus:{ code:'LAURUS-6385', cloth:'lorbeerkranz', e:'🌿', title:'Der Lorbeerkranz!', msg:'Wie ein echter Caesar! Zieh ihn bei deinem Avatar an: 🎩 Kopf.' },
-  asinus:{ code:'ASINUS-9152', pet:'esel', e:'🫏', title:'Asinus, der Esel!', msg:'Asinus wohnt jetzt in der Europa-Reise. I-aah! Nimm ihn hoch – er trabt los!' },
+  lectus:{ code:'LECTUS-2471', from:'la', furn:'chaiselongue', e:'🛋️', title:'Die römische Chaiselongue!', msg:'Zum Liegen wie die alten Römer. Du findest sie beim Einrichten 🔨 im Möbel-Katalog.' },
+  laurus:{ code:'LAURUS-6385', from:'la', cloth:'lorbeerkranz', e:'🌿', title:'Der Lorbeerkranz!', msg:'Wie ein echter Caesar! Zieh ihn bei deinem Avatar an: 🎩 Kopf.' },
+  asinus:{ code:'ASINUS-9152', from:'la', pet:'esel', e:'🫏', title:'Asinus, der Esel!', msg:'Asinus wohnt jetzt in der Europa-Reise. I-aah! Nimm ihn hoch – er trabt los!' },
   // Bruch-Abenteuer (MathPets selbst, ohne Code): erste Aufgabe, 50, 75 und 100 richtige
   zwald: { bruch:1,   pet:'zifferfuchs', e:'🔮', title:'Neue Welt: Zahlen-Zauberwald!', msg:'Du hast das Bruch-Abenteuer begonnen! Ziffer, der Zauberfuchs, wartet im Zauberwald auf dich.' },
   zkomma:{ bruch:50,  pet:'kommahase', e:'🐰', title:'Komma, der Zauberhase!', msg:'Halbzeit im Bruch-Abenteuer! Komma wohnt jetzt im Zahlen-Zauberwald. Nimm ihn hoch – er hüpft!' },
@@ -1213,7 +1226,9 @@ const codeKey = s => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
 // Wo bekommt man eine gesperrte Sache? (Code aus dem Europa-Entdecker/Latein oder Bruch-Abenteuer)
 const isBruch = code => !!UNLOCKS[code]?.bruch;
 const lockShort = code => isBruch(code) ? '🔮 Abenteuer' : '🔑 Code';
-const lockLong = (code, what) => isBruch(code) ? `${what} gibt es im 🔮 Bruch-Abenteuer – rechne Brüche und Kommazahlen!` : `${what} bekommst du mit einem Code aus dem Europa-Entdecker 🧭`;
+const CODE_FROM = { en:'Englisch-Trainer 💂', la:'Latein-Trainer 🏛️' }; // sonst Europa-Entdecker
+const codeFrom = code => CODE_FROM[UNLOCKS[code]?.from] || 'Europa-Entdecker 🧭';
+const lockLong = (code, what) => isBruch(code) ? `${what} gibt es im 🔮 Bruch-Abenteuer – rechne Brüche und Kommazahlen!` : `${what} bekommst du mit einem Code aus dem ${codeFrom(code)}`;
 const AV_SLOTS = [['top','👕 Oben'],['bottom','👖 Unten'],['shoes','👟 Schuhe'],['hat','🎩 Kopf'],['extra','✨ Extra']];
 
 const PRAISE = ['Super! 🎉','Klasse! ⭐','Richtig! 👏','Wow, toll! 🌟','Spitze! 💪','Genau! 🥳','Du bist ein Rechen-Profi! 🏆'];
@@ -1501,6 +1516,7 @@ function petSVG(type, acc = {}){
   }
   switch (t.ears){
     case 'cat':    back += Pp('M28 40 L26 6 L54 24Z', ec) + Pp('M32 32 L31 14 L46 25Z', inner, true); break;
+    case 'corgi':  back += Pp('M24 44 L16 0 L52 24Z', ec) + Pp('M28 36 L23 10 L45 25Z', inner, true); break; // große Corgi-Stehohren
     case 'bunny':  back += Ep(44,0,10,25,ec,-12) + Ep(44,3,5,17,inner,-12,true); break;
     case 'round':  back += Ep(28,26,12,12,ec) + Ep(28,26,6,6,t.earIn || b,0,true); break;
     case 'mouse':  back += Ep(24,30,17,17,ec) + Ep(24,30,10,10,inner,0,true); break;
@@ -1583,6 +1599,7 @@ function petSVG(type, acc = {}){
   if (t.mask) face += P('M60 30 C46 18 22 28 24 54 C26 76 44 86 60 86 C76 86 94 76 96 54 C98 28 74 18 60 30Z', '#ffffff', true);
   if (t.muzzle) face += E(60, fy+8, 13, 9, b, 0, true);
   if (t.luck) face += E(60, eyY-9, 4, 8, t.luck, 0, true) + E(60, fy+9, 18, 12, b); // Stirnfleck + breite Schnauze
+  if (t.blaze) face += P('M56 20 C55 30 53 40 52 50 L68 50 C67 40 65 30 64 20Z', '#ffffff', true); // weiße Blesse (Corgi)
   if (t.patches) face += Ep(60-eyX, eyY, 10, 11, t.patches, 15, true);
   if (t.pmask){ // Papillon-Maske: außen dunkel, um die Augen rotbraun, schmale weiße Blesse in der Mitte
     face += Pp('M57 22 C44 20 26 26 22 42 C20 54 30 64 44 62 C52 60 56 50 56 40Z', t.pmask, true);
@@ -1749,6 +1766,8 @@ function avatarSVG(av, crop, sit){ // sit = reitet auf einem Tier (Beine seitlic
       case 'tee':     body += S_('M54 81 Q60 86 66 81', line(top.c), 2); break;
       case 'stripes': body += [88,94,100].map(y => S_(`M42 ${y} L78 ${y}`, top.c2, 3.5)).join(''); sleeve = top.c2; break;
       case 'sweater': body += E(60,81,8,3,top.c2) + S_('M41 101 L79 101', top.c2, 3); break;
+      case 'union':   body += S_('M43 83 L77 103 M77 83 L43 103', '#ffffff', 4.5) + S_('M43 83 L77 103 M77 83 L43 103', top.c2, 1.6)
+                        + S_('M60 81 L60 104 M41 93 L79 93', '#ffffff', 7) + S_('M60 81 L60 104 M41 93 L79 93', top.c2, 3.6); break; // Union Jack
       case 'xmas':    body += E(60,81,8,3,top.c2) + S_('M42 90 L46 87 L50 90 L54 87 L58 90 L62 87 L66 90 L70 87 L74 90 L78 87', top.c2, 2.2)
                         + P('M60 91 L66 100 L54 100Z', '#3fae6a', true) + star(60, 90, 2.4, '#ffd23f') + S_('M41 101 L79 101', top.c2, 3); break; // Weihnachtspulli mit Tannenbaum
       case 'hoodie':
@@ -3774,6 +3793,7 @@ $('#redeemGo').addEventListener('click', () => {
   $('#redeemModal').classList.remove('open');
   grantUnlock(key);
   if (key === 'welt') giftPet = { type:'ella' }; // „Hinreisen“ führt in die Europa-Reise
+  if (UNLOCKS[key].hab) giftPet = { type:ORDER.find(t => A[t].hab === UNLOCKS[key].hab) }; // … bzw. in die neue Welt
 });
 // Freischaltung eintragen und wie ein Geschenk auspacken (Codes und Bruch-Abenteuer)
 function grantUnlock(key){
@@ -3800,7 +3820,7 @@ function openAlbum(){
   $('#stats').innerHTML = `<div>✅ ${S.total} gerechnet</div><div>🔥 Beste Serie: ${S.best}</div><div>⭐ ${S.xp} XP</div><div>👗 ${ACC.filter(accOpen).length} / ${ACC.length}</div>`;
   $('#album').innerHTML = HABS.filter(h => !h.indoor && !h.shared).map(h => {
     const types = ORDER.filter(t => A[t].hab === h.id), have = types.filter(t => owned[t]).length;
-    if (!habOpen(h)) return `<h3>🔒 ${h.name} <small>${h.code ? (isBruch(h.code) ? 'im 🔮 Bruch-Abenteuer' : 'mit Code aus dem Europa-Entdecker 🧭') : h.advent ? 'im Adventskalender 🗓️' : 'ab Level ' + h.lvl}</small></h3><div class="habLocked">${types.length} Tiere warten hier auf dich.</div>`;
+    if (!habOpen(h)) return `<h3>🔒 ${h.name} <small>${h.code ? (isBruch(h.code) ? 'im 🔮 Bruch-Abenteuer' : 'mit Code aus dem ' + codeFrom(h.code)) : h.advent ? 'im Adventskalender 🗓️' : 'ab Level ' + h.lvl}</small></h3><div class="habLocked">${types.length} Tiere warten hier auf dich.</div>`;
     return `<h3>${h.e} ${h.name} <small>${have} / ${types.length}</small></h3><div class="album">` + types.map(type => {
       const t = A[type], p = owned[type];
       return p
