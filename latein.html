@@ -1130,7 +1130,7 @@ function papNext(){
   let body = '';
   if (kind === 'mc'){
     $('#pType').textContent = 'Was heißt das? Wähle die richtige Übersetzung' + (w.grp !== 'w' ? ' und die Gruppe' : '') + '.';
-    $('#pWord').textContent = w.forms; $('#pForms').innerHTML = w.note ? `<span class="tag">🔁 ${w.note}</span>` : '';
+    $('#pWord').textContent = w.forms; $('#pForms').innerHTML = '';
     // richtige + 5 andere deutsche Bedeutungen, alphabetisch
     const others = shuffle(WORDS.filter(o => o.de !== w.de)).map(o => o.de).filter((d, i, a) => a.indexOf(d) === i).slice(0, 5);
     const opts = [w.de, ...others].sort((a, b) => a.localeCompare(b, 'de'));
