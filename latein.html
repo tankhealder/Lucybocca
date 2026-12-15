@@ -171,15 +171,8 @@ main{flex:1;position:relative;min-height:0}
       <div class="box rank"><b id="rankName"></b> · <span id="rankInfo"></span><div class="bar"><i id="rankBar" style="width:0"></i></div></div>
       <div class="box"><p class="label">Welche Vokabeln?</p><div class="chips" id="lessonChips"></div></div>
       <div class="modes">
-        <button class="mode" data-mode="gram" style="grid-column:1/-1;background:#fff4d6"><b>Konjugation &amp; Deklination</b><small>Welche Gruppe? z. B. rogare → a-Konjugation</small></button>
-        <button class="mode" data-mode="cards"><span class="e">📇</span><b>Karteikarten</b><small>Umdrehen und merken</small></button>
-        <button class="mode" data-mode="practice"><span class="e">🎯</span><b>Üben</b><small>Schreiben oder auswählen</small></button>
-        <button class="mode" data-mode="memo"><span class="e">🧩</span><b>Paare finden</b><small>Latein und Deutsch zusammenbringen</small></button>
-        <button class="mode" data-mode="test"><span class="e">🏆</span><b>Test</b><small>20 Fragen: Bedeutung und Gruppe</small></button>
         <button class="mode" data-mode="progress"><span class="e">⭐</span><b>Fortschritt</b><small>Was kannst du schon?</small></button>
-        <button class="mode" data-mode="big"><span class="e">🏛️</span><b>Großer Test</b><small>Alle Vokabeln und Gruppen – Codes für MathPets 🎁</small></button>
         <button class="mode" data-mode="codes"><span class="e">🎁</span><b>Meine Codes</b><small>Belohnungen für MathPets</small></button>
-        <button class="mode" data-mode="scores" style="grid-column:1/-1"><span class="e">🥇</span><b>Bestenliste</b><small>Wer ist der beste Lateiner? (Test)</small></button>
       </div>
     </section>
 
@@ -250,7 +243,7 @@ main{flex:1;position:relative;min-height:0}
 <div class="modal" id="codesModal"><div class="mcard">
   <div class="big">🎁</div>
   <h2>Codes für MathPets</h2>
-  <p>Schaff den <b>Großen Test</b> (alle Vokabeln und Gruppen) – dann gibt es Codes für MathPets. Dort: 🧰 → <b>🎁 Code einlösen</b>.</p>
+  <p>Lerne mit <b>🫏 Pappadin</b>: Je mehr Wörter ⭐⭐⭐ haben, desto mehr Codes gibt es für MathPets. Dort: 🧰 → <b>🎁 Code einlösen</b>.</p>
   <div class="list" id="codesList"></div>
   <div class="btns"><button class="btn" data-close>Schließen</button></div>
 </div></div>
@@ -272,7 +265,7 @@ main{flex:1;position:relative;min-height:0}
 
 <div class="modal" id="progModal"><div class="mcard">
   <h2>Dein Fortschritt ⭐</h2>
-  <p>⭐ Bedeutung gewusst · ⭐ Konjugation/Deklination gewusst (bei kleinen Wörtern: Deutsch → Latein) · ⭐ dreimal hintereinander richtig</p>
+  <p>Die Sterne aus 🫏 Pappadin: jede richtige Antwort ein Stern, mit ⭐⭐⭐ kannst du das Wort.</p>
   <div class="list" id="progList"></div>
   <div class="btns"><button class="btn alt" id="progReset">Zurücksetzen</button><button class="btn" data-close>Schließen</button></div>
 </div></div>
@@ -644,7 +637,7 @@ G.lessons = G.lessons.filter(id => LESSONS.some(L => L.id === id)); if (!G.lesso
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const know = id => G.k[id] ||= { ld:0, dl:0, gr:0, row:0 };
 const hasGroup = w => w.grp !== 'w'; // Verben und Nomen haben eine Konjugation/Deklination
-const starsOf = id => { const k = know(id), w = WORD[id]; return (k.ld + k.dl > 0) + (hasGroup(w) ? (k.gr || 0) > 0 : k.dl > 0) + (k.row >= 3); };
+const starsOf = id => Math.min(((G.pap || {})[id] || {}).s || 0, 3); // Sterne aus Pappadin (0–3 pro Wort)
 const pool = () => { const seen = new Set(); return WORDS.filter(w => G.lessons.includes(w.lesson) && !seen.has(w.la + '|' + w.de) && seen.add(w.la + '|' + w.de)); }; // doppelte (amare in L8 und L9) nur einmal
 const RANKS = [[0,'Tiro 🪖','Rekrut'],[10,'Discipulus 📜','Schüler'],[25,'Legionarius 🛡️','Legionär'],[40,'Centurio ⚔️','Hauptmann'],[55,'Senator 🏛️','Senator'],[66,'Caesar 👑','Kaiser']];
 
@@ -804,7 +797,7 @@ const LAT_CODES = [
 ];
 const codeRows = () => LAT_CODES.map(c => G.codes.includes(c.key)
   ? `<div class="row"><span class="p">${c.e}</span><span class="n">${c.what}<br><span class="code">${c.code}</span></span><button class="copy" data-code="${c.code}">📋</button></div>`
-  : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>Großer Test mit ${c.need * 100} % richtig</small></span></div>`).join('');
+  : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>${c.need * 100} % der Wörter mit ⭐⭐⭐ in Pappadin</small></span></div>`).join('');
 function openCodes(){ $('#codesList').innerHTML = codeRows(); $('#codesModal').classList.add('open'); }
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-code]'); if (!b) return;
@@ -1077,6 +1070,14 @@ $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#na
    Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Deutsch → Latein eintippen, 3) Präsens-Endungen untereinander */
 const PAP_WEEK = 7 * 864e5;
 const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
+// Codes für MathPets: Anteil der Wörter, die schon einmal ⭐⭐⭐ hatten (t > 0), in den ausgewählten Lektionen
+const papMastered = () => { const all = pool(); return all.length ? all.filter(w => papOf(w.id).t > 0).length / all.length : 0; };
+function papAward(){
+  const pct = papMastered(), fresh = LAT_CODES.filter(c => pct >= c.need && !G.codes.includes(c.key));
+  if (!fresh.length) return;
+  G.codes = [...G.codes, ...fresh.map(c => c.key)]; save();
+  setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 80); toast(`Neuer Code für MathPets! ${fresh.map(c => c.e).join(' ')} 🎁`); openCodes(); }, 900);
+}
 const papDone = w => { const q = papOf(w.id); return q.s >= 3 && Date.now() - q.t < PAP_WEEK; };
 const papList = () => pool().filter(w => !papDone(w));
 const CONJ = { // Präsens-Endungen (ohne Stamm) – Stamm = Infinitiv ohne -are/-ere
@@ -1088,7 +1089,9 @@ const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3','ao'];
 let PQ = null, papLast = null;
 function papRender(){
   const all = pool(), done = all.filter(papDone).length;
-  $('#papInfo').textContent = all.length && done === all.length ? 'Alles gelernt! 🎉 Tippe für eine neue Runde' : `${done} von ${all.length} Wörtern mit ⭐⭐⭐ · gemischt lernen`;
+  const next = LAT_CODES.find(c => !G.codes.includes(c.key));
+  $('#papInfo').textContent = (all.length && done === all.length ? 'Alles gelernt! 🎉 Tippe für eine neue Runde' : `${done} von ${all.length} Wörtern mit ⭐⭐⭐`)
+    + (next ? ` · ${next.e} bei ${next.need * 100} %` : '');
 }
 function startPap(){
   if (!papList().length){
@@ -1183,7 +1186,7 @@ function papDone2(ok){
   PQ.done = true;
   if (ok){ q.s = Math.min(3, was + 1); if (q.s === 3) q.t = Date.now(); }
   else q.s = Math.max(0, was - 1);
-  save();
+  save(); if (ok && q.s === 3) papAward();
   $('#pStars').textContent = starRow(q.s);
   const solution = `<b>${esc(w.forms)}</b> = <b>${esc(w.de)}</b>` + (w.grp !== 'w' ? ` <span class="tag">${GROUP[w.grp]}</span>` : '');
   if (ok){
