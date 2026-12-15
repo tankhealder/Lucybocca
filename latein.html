@@ -1329,6 +1329,10 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
 LESSONS.forEach(L => { const d = discoOf(L.id); if (d > (G.disco[L.id] || 0)) G.disco[L.id] = d; }); save(); // schon Gelerntes zählt gleich
+if (!G.discoGift){ // einmaliges Willkommensgeschenk: 3 Discokugeln (auch für alle, die die Seite schon kannten)
+  G.discoGift = true; G.disco.willkommen = 3; save();
+  setTimeout(() => { SFX.win(); confetti(innerWidth - 60, 120, 40); toast('🎁 Willkommensgeschenk: 3 Discokugeln! Tipp auf 🪩 für eine Party!'); }, 800);
+}
 discoHud();
 papRender();
 $('#mascot').innerHTML = petSVG('esel');
