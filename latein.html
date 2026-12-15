@@ -527,7 +527,8 @@ function petSVG(type, acc = {}){
 /* ================= Vokabeln =================
    Neue Lektion: einfach unten in LESSONS dazuschreiben.
    [Latein (Grundform), so steht es in der Liste, Deutsch (Bedeutungen mit Komma), Gruppe, weitere richtige lateinische Formen]
-   Gruppen: a/e/kons/gem/unr = Konjugationen, o/3 = Deklinationen (mit Geschlecht m/f/n und Genitiv), w = kleines Wort */
+   Gruppen: a/e/kons/gem/unr = Konjugationen, ad/o/3 = Deklinationen (a-, o-, 3.; mit Geschlecht m/f/n und Genitiv),
+   ao = Adjektiv der a-/o-Deklination (-us, -a, -um), w = kleines Wort / Wendung */
 const LESSONS = [
   { id:'v1l8', title:'VIVA 1 · Lektion 8', words:[
     ['rogare','rogare','fragen, bitten','a',['rogo']],
@@ -553,8 +554,42 @@ const LESSONS = [
     ['properare','properare, propero','eilen, sich beeilen','a',['propero']],
     ['amare','amare, amo','lieben, mögen','a',['amo'], 'Wiederholung'],
   ]},
+  { id:'v1l9', title:'VIVA 1 · Lektion 9', words:[ // abgeschrieben aus dem Buch (Lernwortschatz S. 128 f.)
+    ['si','si','falls, wenn','w'],
+    ['censere','censere','meinen, beschließen','e',['censeo']],
+    ['diu','diu','lange (zeitlich)','w'],
+    ['mortuus','mortuus, a, um','tot','ao'],
+    ['ignorare','ignorare','nicht kennen, nicht wissen','a',['ignoro']],
+    ['non ignorare','non ignorare','genau kennen, genau wissen','w'],
+    ['tamen','tamen','trotzdem','w'],
+    ['putare','putare','glauben, meinen, für etwas halten','a',['puto']],
+    ['laborare','laborare','sich bemühen, arbeiten, in Schwierigkeiten sein, leiden','a',['laboro']],
+    ['ludere','ludere, ludo','spielen','kons',['ludo']],
+    ['officium','officium, officii (n.)','Dienst, Pflicht, Pflichterfüllung','o:n:officii'],
+    ['facere','facere, facio','tun, machen','gem',['facio']],
+    ['nam','nam','denn','w'],
+    ['virtus','virtus, virtutis (f.)','Tapferkeit, Tugend, Tüchtigkeit, Vortrefflichkeit','3:f:virtutis'],
+    ['Romanus, a, um','Romanus, a, um','römisch','ao',['Romanus']],
+    ['Romanus','Romanus, Romani (m.)','Römer','o:m:Romani'],
+    ['iubere','iubere','befehlen','e',['iubeo']],
+    ['constat','constat (+ AcI)','es steht fest, dass','w'],
+    ['amare','amare','lieben, mögen','a',['amo']],
+    ['libenter','libenter','gern','w'],
+    ['gaudium','gaudium, gaudii (n.)','Freude','o:n:gaudii'],
+    ['ira','ira, irae (f.)','Zorn','ad:f:irae'],
+    // Wiederholung
+    ['liberi','liberi, liberorum (m., Plural)','Kinder','o:m:liberorum',[], 'Wiederholung'],
+    ['dicere','dicere, dico','sagen','kons',['dico'], 'Wiederholung'],
+    ['parere','parere','gehorchen','e',['pareo'], 'Wiederholung'],
+    ['debere','debere','müssen, schulden, verdanken','e',['debeo'], 'Wiederholung'],
+    ['semper','semper','immer','w',[], 'Wiederholung'],
+    ['verbum','verbum, verbi (n.)','Wort','o:n:verbi',[], 'Wiederholung'],
+    ['necesse est','necesse est (+ Inf.)','es ist notwendig','w',[], 'Wiederholung'],
+  ]},
 ];
-const GROUP = { a:'a-Konjugation', e:'e-Konjugation', kons:'konsonantische Konjugation', gem:'gemischte Konjugation', unr:'unregelmäßig', o:'o-Deklination', 3:'3. Deklination', w:'kleines Wort' };
+const GROUP = { a:'a-Konjugation', e:'e-Konjugation', kons:'konsonantische Konjugation', gem:'gemischte Konjugation', unr:'unregelmäßig',
+  ad:'a-Deklination', o:'o-Deklination', 3:'3. Deklination', ao:'a-/o-Deklination', w:'kleines Wort' };
+const isDekl = g => ['ad','o','3','ao'].includes(g); // Nomen und Adjektive: Deklination
 const GENUS = { m:'maskulin (m.)', f:'feminin (f.)', n:'neutrum (n.)' };
 const WORDS = LESSONS.flatMap(L => L.words.map(([la, forms, de, g, alt, note]) => {
   const [grp, gen, gs] = g.split(':');
@@ -568,11 +603,15 @@ let G;
 try { G = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { G = {}; }
 G = Object.assign({ sound:true, k:{}, lessons:LESSONS.map(l => l.id), dir:'mix', how:'type', best:0, codes:[] }, G); // codes: verdiente MathPets-Codes
 if (!G.name){ try { G.name = JSON.parse(localStorage.getItem('geo-v1'))?.name || ''; } catch {} } // gleicher Spitzname wie im Europa-Entdecker
+// neue Lektionen sind beim ersten Öffnen gleich mit ausgewählt; alte/unbekannte fliegen raus
+G.known = G.known || ['v1l8'];
+LESSONS.forEach(L => { if (!G.known.includes(L.id)){ G.known.push(L.id); if (!G.lessons.includes(L.id)) G.lessons.push(L.id); } });
+G.lessons = G.lessons.filter(id => LESSONS.some(L => L.id === id)); if (!G.lessons.length) G.lessons = LESSONS.map(L => L.id);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const know = id => G.k[id] ||= { ld:0, dl:0, gr:0, row:0 };
 const hasGroup = w => w.grp !== 'w'; // Verben und Nomen haben eine Konjugation/Deklination
 const starsOf = id => { const k = know(id), w = WORD[id]; return (k.ld + k.dl > 0) + (hasGroup(w) ? (k.gr || 0) > 0 : k.dl > 0) + (k.row >= 3); };
-const pool = () => WORDS.filter(w => G.lessons.includes(w.lesson));
+const pool = () => { const seen = new Set(); return WORDS.filter(w => G.lessons.includes(w.lesson) && !seen.has(w.la + '|' + w.de) && seen.add(w.la + '|' + w.de)); }; // doppelte (amare in L8 und L9) nur einmal
 const RANKS = [[0,'Tiro 🪖','Rekrut'],[10,'Discipulus 📜','Schüler'],[25,'Legionarius 🛡️','Legionär'],[40,'Centurio ⚔️','Hauptmann'],[55,'Senator 🏛️','Senator'],[66,'Caesar 👑','Kaiser']];
 
 /* ================= Kleinkram ================= */
@@ -635,7 +674,8 @@ function deAnswers(w){
 // Eingetippte Gruppe erkennen: „a“, „a-Konjugation“, „konsonantisch“, „3. Dekl.“, „unregelmäßig“ … (kleine Tippfehler okay)
 const GROUP_NAMES = { a:['a','akonjugation','akonj'], e:['e','ekonjugation','ekonj'], kons:['kons','konsonantisch','konsonantischekonjugation','konsonantischekonj'],
   gem:['gem','gemischt','gemischtekonjugation','gemischtekonj'], unr:['unr','unregelmaessig','unregelmaessigesverb','irregulaer'],
-  o:['o','odeklination','odekl'], 3:['3','3deklination','3dekl','drittedeklination','dritte'] };
+  o:['o','odeklination','odekl'], 3:['3','3deklination','3dekl','drittedeklination','dritte'],
+  ad:['adeklination','adekl'], ao:['ao','aodeklination','aodekl','aundodeklination','aundo','aoder','aoderodeklination'] };
 function groupOf(input){
   const v = input.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
   if (!v) return null;
@@ -644,6 +684,7 @@ function groupOf(input){
   if (v.includes('konsonant') || v.startsWith('kons')) return 'kons';
   if (v.includes('unregel')) return 'unr';
   if (/^(3|drei|dritt)/.test(v)) return '3';
+  if (/^a(und|oder)?o/.test(v)) return 'ao'; // „a-/o-Deklination“, „a/o“
   let best = null, bd = 3;
   for (const [g, names] of Object.entries(GROUP_NAMES)) for (const n of names) if (n.length > 3){ const d = lev(n, v); if (d < bd){ bd = d; best = g; } }
   return bd <= 2 ? best : null;
@@ -756,7 +797,7 @@ function nextQ(){
   Q = { w, dir, how, done:false };
   renderTop();
   if (dir === 'ld') setCard('Was heißt das auf Deutsch?', w.forms, w.note ? `<span class="tag">🔁 ${w.note}</span>` : '');
-  else setCard('Wie heißt das auf Latein?', w.de, w.grp === 'w' ? '' : `<span class="tag">${w.grp === 'o' || w.grp === '3' ? 'Nomen' : 'Verb'}</span>`, true);
+  else setCard('Wie heißt das auf Latein?', w.de, w.grp === 'w' ? '' : `<span class="tag">${w.grp === 'ao' ? 'Adjektiv' : isDekl(w.grp) ? 'Nomen' : 'Verb'}</span>`, true);
   if (how === 'type'){
     $('#answer').hidden = false; $('#choices').hidden = true;
     $('#ansInput').value = ''; $('#ansInput').placeholder = dir === 'ld' ? 'auf Deutsch …' : 'auf Latein …';
@@ -818,7 +859,7 @@ function startGram(){ mode = 'gram'; round = { score:0, streak:0, n:0, last:null
 function askGroup(w){
   Q = { gram:true, w, done:false };
   renderTop();
-  setCard(`Welche ${w.grp === 'o' || w.grp === '3' ? 'Deklination' : 'Konjugation'}? ✏️`, w.forms, `<span class="tag">${esc(w.de)}</span>`);
+  setCard(`Welche ${isDekl(w.grp) ? 'Deklination' : 'Konjugation'}? ✏️`, w.forms, `<span class="tag">${esc(w.de)}</span>`);
   $('#answer').hidden = false; $('#choices').hidden = true;
   $('#ansInput').value = ''; $('#ansInput').placeholder = 'z. B. a-Konjugation';
   setTimeout(() => $('#ansInput').focus({ preventScroll:true }), 120);
@@ -837,8 +878,9 @@ function nextWordGram(list, avoid){
 }
 function submitGram(){
   const v = $('#ansInput').value; if (!v.trim()){ $('#ansInput').focus(); return; }
-  const g = groupOf(v);
+  let g = groupOf(v);
   if (!g){ toast('Das kenne ich nicht 🤔 Schreib z. B. „a-Konjugation“ oder „o-Deklination“'); $('#ansInput').select(); return; }
+  if (isDekl(Q.w.grp) && g === 'a') g = 'ad'; // bei Nomen heißt „a“ a-Deklination
   gramDone(g === Q.w.grp, g);
 }
 function gramDone(ok, given){
