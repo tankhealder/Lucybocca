@@ -81,6 +81,9 @@ main{flex:1;position:relative;min-height:0}
 /* Pappadin: gemischtes Lernen mit 3 Sternen pro Wort (wie Karteikarten) */
 .lsel{width:100%;font:inherit;font-size:19px;font-weight:700;color:var(--ink);border:3px solid #e8dfd0;border-radius:14px;padding:9px 12px;background:#fff}
 .lsel:focus{outline:none;border-color:var(--purple)}
+.progbox{text-align:left}
+.progbox .list{display:grid;gap:6px;margin:6px 0 10px}
+.progbox .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .papbtn{max-width:620px;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#c8553d,#e8873a);color:#fff;text-align:left;box-shadow:0 5px 0 #9c3b28}
 .papbtn:active{transform:translateY(3px)}
 .papbtn .e{font-size:44px;font-family:var(--emoji);line-height:1}
@@ -169,12 +172,11 @@ main{flex:1;position:relative;min-height:0}
   <main>
     <section class="screen active" id="menu">
       <div class="hero"><div class="mascot" id="mascot"></div><div class="speech" id="say">Salve! Ich bin Asinus, der Esel. Lernen wir Latein!</div></div>
-      <button class="papbtn" id="papBtn"><span class="e">🫏</span><span><b>Pappadin</b><small id="papInfo">Gemischt lernen – jedes Wort bis 3 Sterne</small></span></button>
-      <div class="box rank"><b id="rankName"></b> · <span id="rankInfo"></span><div class="bar"><i id="rankBar" style="width:0"></i></div></div>
       <div class="box"><label class="label" for="lessonSel" style="display:block">Welche Lektion?</label><select id="lessonSel" class="lsel"></select></div>
-      <div class="modes">
-        <button class="mode" data-mode="progress"><span class="e">⭐</span><b>Fortschritt</b><small>Was kannst du schon?</small></button>
-        <button class="mode" data-mode="codes"><span class="e">🎁</span><b>Meine Codes</b><small>Belohnungen für MathPets</small></button>
+      <button class="papbtn" id="papBtn"><span class="e">🚀</span><span><b>Los geht's!</b><small id="papInfo"></small></span></button>
+      <div class="box progbox"><p class="label">Dein Fortschritt ⭐</p>
+        <div class="list" id="progList"></div>
+        <div class="btns"><button class="btn alt" id="progReset">Zurücksetzen</button><button class="btn" data-mode="codes">🎁 Meine Codes</button></div>
       </div>
     </section>
 
@@ -265,12 +267,7 @@ main{flex:1;position:relative;min-height:0}
   <div class="answer"><input id="nameInput" maxlength="16" autocomplete="off" placeholder="Spitzname" style="text-align:center"><button class="btn" id="nameOk">OK</button></div>
 </div></div>
 
-<div class="modal" id="progModal"><div class="mcard">
-  <h2>Dein Fortschritt ⭐</h2>
-  <p>Die Sterne aus 🫏 Pappadin: jede richtige Antwort ein Stern, mit ⭐⭐⭐ kannst du das Wort.</p>
-  <div class="list" id="progList"></div>
-  <div class="btns"><button class="btn alt" id="progReset">Zurücksetzen</button><button class="btn" data-close>Schließen</button></div>
-</div></div>
+
 
 <script>
 /* ================= Asinus: dieselbe Zeichnung wie in MathPets (aus Lucybocca/index.html übernommen) ================= */
@@ -741,12 +738,8 @@ function check(w, dir, input){
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu'){ renderMenu(); papRender(); } }
 function renderMenu(){
   $('#lessonSel').innerHTML = [...LESSONS].reverse().map(L => `<option value="${L.id}" ${L.id === G.lesson ? 'selected' : ''}>${L.title} · ${L.words.length} Wörter</option>`).join('');
-  const s = pool().reduce((a, w) => a + starsOf(w.id), 0), max = pool().length * 3;
-  const scale = max / 66; // Ränge passen sich der Wortzahl an
-  const r = [...RANKS].reverse().find(([m]) => s >= m * scale), next = RANKS.find(([m]) => m * scale > s);
-  $('#rankName').textContent = r[1];
-  $('#rankInfo').textContent = `${s} von ${max} Sternen` + (next ? ` · noch ${Math.ceil(next[0] * scale - s)} bis „${next[1]}“` : ' · Ave, Caesar! 🎉');
-  $('#rankBar').style.width = (s / Math.max(1, max) * 100) + '%';
+  const s = pool().reduce((a, w) => a + starsOf(w.id), 0);
+  openProgress();
   $('#hudStars').textContent = `⭐ ${WORDS.reduce((a, w) => a + starsOf(w.id), 0)}`;
   $('#soundBtn').textContent = G.sound ? '🔊' : '🔇';
   $('#say').textContent = s === 0 ? 'Salve! Ich bin Asinus, der Esel (asinus 🫏). Lernen wir Latein!'
@@ -1009,16 +1002,15 @@ $('#memoGrid').onclick = e => {
 
 /* ================= Fortschritt ================= */
 function openProgress(){
-  $('#progList').innerHTML = LESSONS.filter(L => L.id === G.lesson).map(L => `<h3 style="text-align:left;margin:10px 0 4px">${L.title}</h3>` + L.words.map(([la]) => { // nur die gewählte Lektion
+  $('#progList').innerHTML = LESSONS.filter(L => L.id === G.lesson).map(L => L.words.map(([la]) => { // nur die gewählte Lektion
     const w = WORD[L.id + ':' + la], s = starsOf(w.id);
     return `<div class="row"><span class="n">${esc(w.forms)}<small>${esc(w.de)}</small></span><span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</span></div>`;
   }).join('')).join('');
-  $('#progModal').classList.add('open');
 }
 let resetArmed = false;
 $('#progReset').onclick = () => {
   if (!resetArmed){ resetArmed = true; $('#progReset').textContent = 'Wirklich? Nochmal tippen'; setTimeout(() => { resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; }, 3000); return; }
-  lessonWords(G.lesson).forEach(w => { (G.pap ||= {})[w.id] = { s:0, t:0 }; }); save(); resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; openProgress(); renderMenu(); papRender(); // nur diese Lektion; verdiente Discokugeln bleiben
+  lessonWords(G.lesson).forEach(w => { (G.pap ||= {})[w.id] = { s:0, t:0 }; }); save(); resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; renderMenu(); papRender(); // nur diese Lektion; verdiente Discokugeln bleiben
 };
 
 /* ================= Bestenliste (Firebase, gleiches Projekt wie MathPets und Europa-Entdecker) =================
@@ -1229,9 +1221,9 @@ $('#papBtn').onclick = () => { SFX.tap(); startPap(); };
 /* ================= Navigation ================= */
 function closeModals(){ document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
   SFX.tap();
-  ({ cards:startCards, practice:openSetup, memo:startMemo, gram:startGram, test:startTest, progress:openProgress, big:startBig, codes:openCodes, scores:openScores })[b.dataset.mode]();
+  ({ cards:startCards, practice:openSetup, memo:startMemo, gram:startGram, test:startTest, big:startBig, codes:openCodes, scores:openScores })[b.dataset.mode]();
 });
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
