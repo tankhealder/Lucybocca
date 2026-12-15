@@ -198,16 +198,16 @@ main{flex:1;position:relative;min-height:0}
     </section>
 
     <section class="screen" id="pap">
-      <div class="top"><span>🫏 Pappadin</span><div class="grow"></div><span id="papProg"></span></div>
+      <span id="papProg" hidden></span>
       <div class="qcard" id="pcard">
         <div class="papstars" id="pStars"></div>
-        <div class="qtype" id="pType"></div>
+        <div class="qtype" id="pType" hidden></div>
         <div class="word" id="pWord"></div>
         <div class="forms" id="pForms"></div>
       </div>
       <div id="pBody" style="display:contents"></div>
       <div class="btns" id="pAsk"><button class="btn alt" id="pShow">💡 Weiß ich nicht</button><button class="btn" id="pOk">Prüfen ✔</button></div>
-      <div class="feedback" id="pFeedback"></div>
+      <div class="feedback" id="pFeedback" hidden></div>
       <div class="btns" id="pNextRow" hidden><button class="btn" id="pNext">Weiter ➜</button></div>
     </section>
 
@@ -1202,6 +1202,7 @@ function papDone2(ok){
   } else {
     $('#pcard').className = 'qcard bad'; $('#pcard').classList.add('shake'); setTimeout(() => $('#pcard').classList.remove('shake'), 400);
     $('#pFeedback').innerHTML = (was > 0 ? 'Schade, ein Stern weniger. ' : 'Nicht schlimm! ') + 'Richtig ist: ' + solution + ' 💪';
+    if (PQ.kind === 'type'){ const i = $('#pInput'); i.value = w.forms; i.disabled = true; i.style.borderColor = 'var(--good, #4caf50)'; i.style.background = '#e6f7e6'; }
     SFX.no();
   }
   $('#pAsk').hidden = true; $('#pNextRow').hidden = false; $('#pNext').focus({ preventScroll:true });
