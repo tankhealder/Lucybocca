@@ -157,6 +157,30 @@ main{flex:1;position:relative;min-height:0}
 @media (max-width:420px){.logo{font-size:17px}.btn{padding:10px 12px;font-size:16px}.choice{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.mascot{animation:none}.flip .in{transition:none}}
 @media (max-width:420px){header{gap:6px;padding:8px 10px}.iconbtn{width:35px;height:35px;font-size:17px}.logo{font-size:16px!important}.pill{padding:5px 8px;font-size:15px}} /* Platz für 🐾 auf dem Handy */
+/* 🪩 Discokugel-Party */
+.discobtn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:linear-gradient(135deg,#ffe0f3,#d8f4ff)}
+.discobtn:disabled{opacity:.45;cursor:default}
+.discobtn.has{animation:dpulse 1.6s ease-in-out infinite}
+.discofx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;mix-blend-mode:multiply}
+.discofx .beams{position:absolute;left:50%;top:110px;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,60,200,.35) 0 6deg,transparent 6deg 20deg,rgba(60,200,255,.35) 20deg 26deg,transparent 26deg 40deg,rgba(255,220,40,.35) 40deg 46deg,transparent 46deg 60deg);
+  animation:dspin 4s linear infinite}
+.discofx .beams.b2{animation-duration:6s;animation-direction:reverse;opacity:.7}
+.discofx .flash{position:absolute;inset:0;animation:dflash 1.6s steps(1) infinite}
+.discoball{position:fixed;left:50%;top:0;z-index:61;pointer-events:none;transform:translateX(-50%);animation:ddrop .8s ease-out both}
+.discoball .ball{animation:dspin 3s linear infinite;transform-origin:45px 84px;filter:drop-shadow(0 0 14px #fff)}
+body.disco #mascot,body.disco .papstars{animation:ddance .5s ease-in-out infinite alternate,dglow 1.2s linear infinite}
+body.disco .choice,body.disco .row,body.disco .papbtn,body.disco .box,body.disco .qcard{animation:dglow 1.2s linear infinite,dwiggle .5s ease-in-out infinite alternate}
+body.disco .row:nth-child(2n),body.disco .choice:nth-child(2n){animation-delay:-.4s,-.25s}
+body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
+@keyframes dpulse{50%{transform:scale(1.12)}}
+@keyframes dspin{to{transform:rotate(360deg)}}
+@keyframes ddrop{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
+@keyframes dflash{0%{background:rgba(255,0,180,.10)}25%{background:rgba(0,200,255,.10)}50%{background:rgba(255,230,0,.12)}75%{background:rgba(120,255,80,.10)}}
+@keyframes ddance{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-14px) rotate(12deg) scale(1.06,.96)}}
+@keyframes ddance2{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(6deg) scale(1.15)}}
+@keyframes dwiggle{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}
+@keyframes dglow{0%{box-shadow:0 0 14px #ff3cc8;filter:hue-rotate(0deg)}33%{box-shadow:0 0 16px #3cdcff;filter:hue-rotate(120deg)}66%{box-shadow:0 0 16px #ffd23f;filter:hue-rotate(240deg)}100%{box-shadow:0 0 14px #ff3cc8;filter:hue-rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -165,6 +189,7 @@ main{flex:1;position:relative;min-height:0}
     <div class="logo"><span>🏛️</span> Latein-Trainer</div>
     <div class="grow"></div>
     <div class="pill" id="hudStars">⭐ 0</div>
+    <button class="pill discobtn" id="discoBtn" aria-label="Discokugel – Party!">🪩 <span id="discoN">0</span></button>
     <a class="iconbtn" href="index.html" aria-label="Zu MathPets" style="display:grid;place-items:center;text-decoration:none">🐾</a>
     <button class="iconbtn" id="soundBtn" aria-label="Ton an/aus">🔊</button>
     <button class="iconbtn" id="homeBtn" aria-label="Startseite">🏠</button>
@@ -247,7 +272,7 @@ main{flex:1;position:relative;min-height:0}
 <div class="modal" id="codesModal"><div class="mcard">
   <div class="big">🎁</div>
   <h2>Codes für MathPets</h2>
-  <p>Lerne mit <b>🫏 Pappadin</b>: In jeder Lektion gibt es alle 10 % gelernter Wörter eine <b>🪩 Discokugel</b> – sie kommt auf diesem Handy von allein in MathPets an (🧰-Menü). Die Preise von Lektion 8 gibt es als Code: in MathPets 🧰 → <b>🎁 Code einlösen</b>.</p>
+  <p>In jeder Lektion gibt es alle 10 % gelernter Wörter eine <b>🪩 Discokugel</b> – tipp oben rechts auf 🪩 und feier eine Party! Die Sonderpreise jeder Lektion gibt es als Code: in MathPets 🧰 → <b>🎁 Code einlösen</b>.</p>
   <div class="list" id="codesList"></div>
   <div class="btns"><button class="btn" data-close>Schließen</button></div>
 </div></div>
@@ -785,16 +810,20 @@ function startBig(){
 }
 /* Codes für MathPets (gleiche Codes wie dort in UNLOCKS) – ab 50 %, 75 %, 100 % richtig im Großen Test */
 const LAT_CODES = [
-  { key:'laurus', need:.5,  code:'LAURUS-6385', e:'🌿', what:'Lorbeerkranz für deinen Avatar' },
-  { key:'lectus', need:.75, code:'LECTUS-2471', e:'🛋️', what:'Römische Chaiselongue' },
-  { key:'asinus', need:1,   code:'ASINUS-9152', e:'🫏', what:'Asinus, der Esel' },
+  { key:'laurus', lesson:'v1l8', need:.5,  code:'LAURUS-6385', e:'🌿', what:'Lorbeerkranz für deinen Avatar' },
+  { key:'lectus', lesson:'v1l8', need:.75, code:'LECTUS-2471', e:'🛋️', what:'Römische Chaiselongue' },
+  { key:'asinus', lesson:'v1l8', need:1,   code:'ASINUS-9152', e:'🫏', what:'Asinus, der Esel' },
+  { key:'galea',  lesson:'v1l9', need:.5,  code:'GALEA-4817',  e:'⛑️', what:'Gladiatorhelm für deine Tiere' },
+  { key:'currus', lesson:'v1l9', need:.75, code:'CURRUS-5309', e:'🛞', what:'Römischer Streitwagen' },
+  { key:'lupa',   lesson:'v1l9', need:1,   code:'LUPA-7724',   e:'🐺', what:'Lupa, die Wölfin' },
 ];
-const codeRows = () => LAT_CODES.map(c => G.codes.includes(c.key)
+const codeRows = (lesson) => LAT_CODES.filter(c => c.lesson === lesson).map(c => G.codes.includes(c.key)
   ? `<div class="row"><span class="p">${c.e}</span><span class="n">${c.what}<br><span class="code">${c.code}</span></span><button class="copy" data-code="${c.code}">📋</button></div>`
-  : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>${c.need * 100} % der Wörter mit ⭐⭐⭐ in Pappadin</small></span></div>`).join('');
+  : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>${c.need * 100} % der Wörter mit ⭐⭐⭐</small></span></div>`).join('');
 function openCodes(){
   const disco = [...LESSONS].reverse().map(L => `<div class="row"><span class="p">🪩</span><span class="n">${L.title}<small>${G.disco[L.id] || 0} von 10 Discokugeln</small></span></div>`).join('');
-  $('#codesList').innerHTML = disco + `<p style="margin:10px 0 2px;font-weight:700;color:var(--ink)">Lektion 8: Sonderpreise</p>` + codeRows();
+  $('#codesList').innerHTML = disco + [...LESSONS].reverse().filter(L => LAT_CODES.some(c => c.lesson === L.id))
+    .map(L => `<p style="margin:10px 0 2px;font-weight:700;color:var(--ink)">${L.title}: Sonderpreise</p>` + codeRows(L.id)).join('');
   $('#codesModal').classList.add('open');
 }
 document.addEventListener('click', async e => {
@@ -933,13 +962,13 @@ function finish(){
   const ok = round.results.filter(Boolean).length, total = round.list.length, pct = ok / total;
   $('#endList').innerHTML = '';
   if (mode === 'big'){ // Großer Test: Codes statt Note
-    const earned = LAT_CODES.filter(c => pct >= c.need), fresh = earned.filter(c => !G.codes.includes(c.key));
+    const earned = LAT_CODES.filter(c => c.lesson === 'v1l8' && pct >= c.need), fresh = earned.filter(c => !G.codes.includes(c.key));
     G.codes = [...new Set([...G.codes, ...earned.map(c => c.key)])]; save();
     $('#endEmoji').textContent = [...LAT_CODES].reverse().find(c => pct >= c.need)?.e || '💪';
     $('#endTitle').textContent = pct === 1 ? 'ALLES RICHTIG! Ave, Caesar! 👑' : pct >= .75 ? 'Optime! Super stark!' : pct >= .5 ? 'Bene! Geschafft!' : 'Weiter üben – du schaffst das!';
     $('#endScore').textContent = Math.round(pct * 100) + ' %';
     $('#endInfo').textContent = `${ok} von ${total} richtig` + (fresh.length ? ' · Neue Codes für MathPets! 🎁' : earned.length ? '' : ' · Ab 50 % gibt es den ersten Code 🎁');
-    $('#endList').innerHTML = codeRows();
+    $('#endList').innerHTML = codeRows('v1l8');
     $('#endModal').classList.add('open'); SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 40 + earned.length * 30);
     return;
   }
@@ -1071,15 +1100,13 @@ const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
 const lessonWords = id => WORDS.filter(w => w.lesson === id);
 const papMastered = (id = G.lesson) => { const all = lessonWords(id); return all.length ? all.filter(w => papOf(w.id).t > 0).length / all.length : 0; };
 const discoOf = (id = G.lesson) => Math.min(10, Math.floor(papMastered(id) * 10 + 1e-9)); // alle 10 % eine Discokugel
-const CODE_LESSON = 'v1l8'; // Lorbeerkranz, Chaiselongue, Esel gehören zu Lektion 8
 function papAward(){
   const got = discoOf(), had = G.disco[G.lesson] || 0;
   if (got > had){ // neue Discokugeln – MathPets holt sie sich auf diesem Gerät automatisch
     G.disco[G.lesson] = got; save();
-    setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 60); toast(`🪩 ${got - had > 1 ? (got - had) + ' neue Discokugeln' : 'Neue Discokugel'} für MathPets! (${got}/10 in dieser Lektion)`); }, 700);
+    setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 60); toast(`🪩 ${got - had > 1 ? (got - had) + ' neue Discokugeln' : 'Neue Discokugel'}! Tipp oben rechts auf 🪩 für eine Party! (${got}/10 in dieser Lektion)`); discoHud(); }, 700);
   }
-  if (G.lesson !== CODE_LESSON) return;
-  const pct = papMastered(CODE_LESSON), fresh = LAT_CODES.filter(c => pct >= c.need && !G.codes.includes(c.key));
+  const pct = papMastered(G.lesson), fresh = LAT_CODES.filter(c => c.lesson === G.lesson && pct >= c.need && !G.codes.includes(c.key));
   if (!fresh.length) return;
   G.codes = [...G.codes, ...fresh.map(c => c.key)]; save();
   setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 80); toast(`Neuer Code für MathPets! ${fresh.map(c => c.e).join(' ')} 🎁`); openCodes(); }, 2600);
@@ -1093,6 +1120,39 @@ const PERS = ['1. Sg. (ich)','2. Sg. (du)','3. Sg. (er/sie/es)','1. Pl. (wir)','
 const stemOf = w => w.la.replace(/(are|ere)$/, '');
 const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3','ao'];
 let PQ = null, papLast = null;
+/* 🪩 Discokugeln: verdient pro Lektion (G.disco), verbraucht insgesamt (G.discoUsed) */
+const discoLeft = () => Math.max(0, Object.values(G.disco || {}).reduce((a, n) => a + n, 0) - (G.discoUsed || 0));
+function discoHud(){ const n = discoLeft(); $('#discoN').textContent = n; $('#discoBtn').classList.toggle('has', n > 0); }
+let discoTimer = null;
+$('#discoBtn').onclick = () => {
+  if (document.body.classList.contains('disco')) return;
+  if (!discoLeft()){ SFX.no(); toast('Noch keine Discokugel – lerne Wörter bis ⭐⭐⭐! Alle 10 % gibt es eine 🪩'); return; }
+  G.discoUsed = (G.discoUsed || 0) + 1; save(); discoHud();
+  const fx = document.createElement('div'); fx.className = 'discofx';
+  fx.innerHTML = '<div class="beams"></div><div class="beams b2"></div><div class="flash"></div>';
+  const ball = document.createElement('div'); ball.className = 'discoball';
+  ball.innerHTML = `<svg width="112" height="162" viewBox="0 0 90 130" overflow="visible"><line x1="45" y1="-200" x2="45" y2="44" stroke="#888" stroke-width="2"/>
+    <g class="ball"><defs><radialGradient id="dbg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c9d3e6"/><stop offset="1" stop-color="#6c7a99"/></radialGradient>
+    <pattern id="dbp" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="none" stroke="#5a6684" stroke-width="1"/></pattern></defs>
+    <circle cx="45" cy="84" r="40" fill="url(#dbg)"/><circle cx="45" cy="84" r="40" fill="url(#dbp)" opacity=".6"/>
+    <circle cx="32" cy="70" r="5" fill="#fff"/><circle cx="58" cy="96" r="3" fill="#fff" opacity=".8"/></g></svg>`;
+  ball.style.top = ($('header').getBoundingClientRect().bottom - 10) + 'px';
+  document.body.append(fx, ball); document.body.classList.add('disco');
+  toast('🪩 Party! I-aah! Alle tanzen!');
+  const mel = [523,659,784,659,880,784,659,587]; let beat = 0;
+  const music = setInterval(() => {
+    tone(beat % 2 ? 110 : 82, .12, 'square', 0, .1);
+    if (beat % 2) tone(1800, .03, 'triangle', 0, .05, 400);
+    if (beat % 4 === 0 || beat % 4 === 3) tone(mel[(beat >> 1) % mel.length], .18, 'triangle', 0, .08);
+    if (beat % 8 === 0) confetti(Math.random() * innerWidth, innerHeight / 4, 14);
+    beat++;
+  }, 250);
+  clearTimeout(discoTimer);
+  discoTimer = setTimeout(() => {
+    clearInterval(music); document.body.classList.remove('disco'); fx.remove();
+    ball.animate([{ transform:'translate(-50%,0)' }, { transform:'translate(-50%,-120%)' }], { duration:600 }).onfinish = () => ball.remove();
+  }, 20000);
+};
 function papRender(){
   const all = pool(), done = all.filter(papDone).length;
   const d = G.disco[G.lesson] || 0;
@@ -1229,6 +1289,7 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
 LESSONS.forEach(L => { const d = discoOf(L.id); if (d > (G.disco[L.id] || 0)) G.disco[L.id] = d; }); save(); // schon Gelerntes zählt gleich
+discoHud();
 papRender();
 $('#mascot').innerHTML = petSVG('esel');
 $('#mascot').onclick = () => { SFX.hee(); toast('I-aah! 🫏 (Esel auf Latein: asinus)'); $('#mascot').classList.add('happy'); setTimeout(() => $('#mascot').classList.remove('happy'), 1200); };

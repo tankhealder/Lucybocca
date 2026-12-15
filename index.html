@@ -550,26 +550,6 @@ nav{display:flex;gap:10px;padding:8px 16px calc(10px + env(safe-area-inset-botto
 html.calm :is(.fx,.bob,.cloud,.tcloud,.eo,.ltail){animation:none!important}
 /* Niemand spielt / Fenster nicht aktiv: alle Dauer-Animationen anhalten */
 html.still *,html.still *::before,html.still *::after{animation-play-state:paused!important}
-/* 🪩 Discokugel-Party */
-.discofx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden;mix-blend-mode:screen}
-.discofx .beams{position:absolute;left:50%;top:60px;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;
-  background:repeating-conic-gradient(from 0deg,rgba(255,60,200,.45) 0 6deg,transparent 6deg 20deg,rgba(60,220,255,.45) 20deg 26deg,transparent 26deg 40deg,rgba(255,240,60,.45) 40deg 46deg,transparent 46deg 60deg);
-  animation:dspin 4s linear infinite}
-.discofx .beams.b2{animation-duration:6s;animation-direction:reverse;opacity:.7}
-.discofx .flash{position:absolute;inset:0;animation:dflash 1.6s steps(1) infinite}
-.discoball{position:absolute;left:50%;top:0;overflow:visible;z-index:41;transform:translateX(-50%);pointer-events:none;animation:ddrop .8s ease-out both}
-.discoball .ball{animation:dspin 3s linear infinite;transform-origin:50% 50%;filter:drop-shadow(0 0 14px #fff)}
-body.disco #pets .pet .inner{animation:ddance .5s ease-in-out infinite alternate,dglow 1.2s linear infinite!important}
-body.disco #pets .pet:nth-child(2n) .inner{animation-duration:.42s,1.2s!important;animation-delay:-.2s,-.4s!important}
-body.disco #pets .pet:nth-child(3n) .inner{animation-name:ddance2,dglow!important}
-body.disco .scene{animation:dhue 2.4s linear infinite}
-@keyframes dspin{to{transform:rotate(360deg)}}
-@keyframes ddrop{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
-@keyframes dflash{0%{background:rgba(255,0,180,.18)}25%{background:rgba(0,200,255,.18)}50%{background:rgba(255,230,0,.18)}75%{background:rgba(120,255,80,.18)}}
-@keyframes ddance{from{transform:translateY(0) rotate(-12deg) scale(1)}to{transform:translateY(-22%) rotate(12deg) scale(1.08,.95)}}
-@keyframes ddance2{0%{transform:rotate(0) scale(1)}50%{transform:translateY(-15%) rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
-@keyframes dglow{0%{filter:drop-shadow(0 0 10px #ff3cc8) hue-rotate(0deg)}33%{filter:drop-shadow(0 0 12px #3cdcff) hue-rotate(120deg)}66%{filter:drop-shadow(0 0 12px #fff03c) hue-rotate(240deg)}100%{filter:drop-shadow(0 0 10px #ff3cc8) hue-rotate(360deg)}}
-@keyframes dhue{0%{filter:saturate(1.5) brightness(.85)}50%{filter:saturate(2) brightness(1.05) hue-rotate(40deg)}100%{filter:saturate(1.5) brightness(.85)}}
 </style>
 </head>
 <body>
@@ -926,6 +906,7 @@ const FURN_LIST = [
   // Superspecial: nur mit Freischaltcode aus dem Europa-Entdecker (Großer Test ab 50 %)
   {id:'zauberglobus', e:'🌍', html:'<span class="zglobe"><i></i></span>', name:'Zauberglobus', s:26, code:'globus'},
   {id:'telefonzelle', e:'☎️', name:'Rote Telefonzelle', s:30, code:'telefon', html:'<svg viewBox="0 0 60 120" style="width:.5em;height:1em;overflow:visible;display:block"><g stroke="#8e0b1f" stroke-width="2.5" stroke-linejoin="round"><path d="M8 22 Q30 6 52 22 L52 116 L8 116Z" fill="#d7192f"/><rect x="12" y="22" width="36" height="9" rx="2" fill="#1d1d1d"/><rect x="15" y="38" width="30" height="58" rx="2" fill="#bfe3f7"/><path d="M15 57 L45 57 M15 77 L45 77 M25 38 L25 96 M35 38 L35 96" stroke="#d7192f" stroke-width="3"/><rect x="4" y="112" width="52" height="6" rx="2" fill="#a8121f"/><circle cx="30" cy="12" r="3.5" fill="#ffd23f"/></g><text x="30" y="29.5" font-size="6.5" font-family="Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">TELEPHONE</text></svg>'}, // Englisch-Trainer
+  {id:'streitwagen', e:'🛞', name:'Römischer Streitwagen', s:24, code:'currus', seat:SIT([.1], .55), html:'<svg viewBox="0 0 160 110" style="width:1.6em;height:1.1em;overflow:visible;display:block"><g stroke-linejoin="round" stroke-linecap="round"><path d="M4 70 L40 66" stroke="#7a4a1e" stroke-width="6"/><path d="M38 30 C38 20 50 16 60 16 L124 16 C138 16 146 26 146 40 L146 74 L44 74 C40 60 38 44 38 30Z" fill="#c8333f" stroke="#8f1f2a" stroke-width="3"/><path d="M48 30 C50 24 56 22 62 22 L124 22 C134 22 138 30 138 38" fill="none" stroke="#ffd23f" stroke-width="4"/><path d="M60 44 L126 44 M60 56 L126 56" stroke="#ffd23f" stroke-width="3" stroke-dasharray="7 6"/><circle cx="104" cy="82" r="24" fill="#e0aa3e" stroke="#9a6a14" stroke-width="4"/><circle cx="104" cy="82" r="15" fill="none" stroke="#9a6a14" stroke-width="3"/><path d="M104 58 L104 106 M80 82 L128 82 M87 65 L121 99 M121 65 L87 99" stroke="#9a6a14" stroke-width="3"/><circle cx="104" cy="82" r="5" fill="#ffd23f" stroke="#9a6a14" stroke-width="2"/></g></svg>'}, // Latein-Trainer Lektion 9
   {id:'chaiselongue', e:'🛋️', name:'Römische Chaiselongue', s:24, code:'lectus', seat:LIE([-.12,.2], .55), html:'<svg viewBox="0 0 160 100" style="width:1.6em;height:1em;overflow:visible;display:block"><g stroke="#9a6a14" stroke-width="3" stroke-linejoin="round"><path d="M22 76 C18 86 20 94 28 96 L34 96 C34 88 32 82 34 76Z" fill="#e0aa3e"/><path d="M126 76 C124 82 122 88 122 96 L128 96 C136 94 138 86 134 76Z" fill="#e0aa3e"/><rect x="10" y="62" width="142" height="18" rx="8" fill="#e0aa3e"/><rect x="14" y="48" width="136" height="20" rx="10" fill="#c8333f" stroke="#8f1f2a"/><path d="M14 66 C2 44 8 18 30 14 C44 12 48 26 40 32 C32 38 28 46 32 60Z" fill="#c8333f" stroke="#8f1f2a"/><path d="M30 20 C38 18 42 26 36 28" fill="none" stroke="#ffd23f" stroke-width="3"/><ellipse cx="34" cy="46" rx="15" ry="9" fill="#ffd23f" stroke="#c9932b"/></g><path d="M20 71 L148 71" stroke="#fff3c4" stroke-width="2" stroke-dasharray="6 5"/></svg>'}, // Latein-Trainer
   // Adventskalender (advent = Türchen)
   {id:'adventskranz',    e:'🕯️', name:'Adventskranz',      s:18, advent:3,  html:'<svg viewBox="0 0 100 100" style="width:1em;height:1em;overflow:visible;display:block"><ellipse cx="50" cy="74" rx="46" ry="17" fill="#2f8f4e" stroke="#1d5e33" stroke-width="3"/><ellipse cx="50" cy="72" rx="28" ry="8" fill="#1d5e33"/><rect x="17" y="46" width="10" height="28" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="22" cy="40" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="22" cy="42" rx="2" ry="3.5" fill="#fff6c4"/><rect x="35" y="40" width="10" height="34" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="40" cy="34" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="40" cy="36" rx="2" ry="3.5" fill="#fff6c4"/><rect x="55" y="40" width="10" height="34" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="60" cy="34" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="60" cy="36" rx="2" ry="3.5" fill="#fff6c4"/><rect x="73" y="46" width="10" height="28" rx="3" fill="#e8424f" stroke="#a82634" stroke-width="2"/><ellipse cx="78" cy="40" rx="4" ry="7" fill="#ffd23f"/><ellipse cx="78" cy="42" rx="2" ry="3.5" fill="#fff6c4"/><circle cx="12" cy="72" r="3.5" fill="#e8424f"/><circle cx="30" cy="86" r="3.5" fill="#e8424f"/><circle cx="50" cy="90" r="3.5" fill="#e8424f"/><circle cx="70" cy="86" r="3.5" fill="#e8424f"/><circle cx="88" cy="72" r="3.5" fill="#e8424f"/></svg>'},
@@ -1095,6 +1076,7 @@ Object.assign(A, {
   jacky: {hab:'reise', name:'Jack', label:'Leuchtkürbis', g:'der', c:'#ff9a2e', body:'blob', pumpkin:true, fy:76, eyeY:70, eyeX:17, nose:'none', mouth:'jack', fav:'muffin', say:'Buuuh! Süßes oder Saures? 🎃'},
   corgi: {hab:'london', name:'Biscuit', label:'Corgi', g:'der', c:'#eda35a', b:'#ffffff', ears:'corgi', earC:'#e3914a', inner:'#ffd3b4', hrx:46, hry:34, blaze:true, ruff:true, long:true, fluffbutt:true, crown:true, muzzle:true, nose:'dot', mouth:'tongue', fav:'muffin', say:'Woof! Fancy a cup of tea? 🫖'}, // Englisch-Trainer
   esel: {hab:'reise', name:'Asinus', label:'Esel', g:'der', c:'#a9a4b8', b:'#ebe8f2', ears:'donkey', earC:'#9a95aa', inner:'#f2c9d6', hair:'#5b566b', tail:'horse', muzzle:true, nose:'nostrils', mouth:'smile', fav:'karotte', say:'I-aah! Salve! 🫏'}, // Latein-Trainer
+  lupa: {hab:'reise', name:'Lupa', label:'Wölfin', g:'die', c:'#7d8598', b:'#ffffff', ears:'cat', earC:'#5e6578', inner:'#f2c9d6', wolf:true, ruff:true, tail:'wolf', muzzle:true, nose:'dot', mouth:'smile', fav:'muffin', say:'Auuuh! Ich bin Lupa, die Wölfin aus Rom! 🐺'}, // Latein-Trainer Lektion 9
   fledermaus: {hab:'reise', name:'Flatti', label:'Fledermaus', g:'die', c:'#8273b8', b:'#e2d9f7', ears:'bat', inner:'#ffb8d2', wings:['#5d4e94','#a99ad8'], bat:true, limb:'#6c5ca6', feet:'#5d4e94', bigEyes:true, nose:'tri', mouth:'w', fang:true, fav:'apfel', say:'Ich hänge gern kopfüber ab! 🦇'},
 });
 // Zahlen-Zauberwald (Bruch-Abenteuer): erste Aufgabe, 50 % und 100 %
@@ -1127,7 +1109,7 @@ const MOVE = {
   einhorn:'gallop', schildi:'slow', pferd:'gallop',
   greif:'gold', pegasus:'party', ptera:'fly', phoenix:'blaze',
   trex:'stomp', mammut:'stomp', brachio:'slow',
-  kaenguru:'hop', capybara:'slow', koala:'slow', ella:'explore', jacky:'spook', zifferfuchs:'magic', kommahase:'hop', bruchdrache:'fraction', fledermaus:'night', esel:'gallop', corgi:'hop',
+  kaenguru:'hop', capybara:'slow', koala:'slow', ella:'explore', jacky:'spook', zifferfuchs:'magic', kommahase:'hop', bruchdrache:'fraction', fledermaus:'night', esel:'gallop', lupa:'gallop', corgi:'hop',
   rentier:'xmasfly', lebki:'cookie', schneeeule:'snowfly', schneemann:'slow',
   oktopus:'swim', wal:'swim', narwal:'swim', robbe:'swim', kugelfisch:'puff', krabbe:'crab',
 };
@@ -1150,6 +1132,7 @@ const ACC = [
   {id:'ballon',        e:'🎈', name:'Luftballon',    slot:'side', lvl:14},
   {id:'medaille',      e:'🏅', name:'Medaille',      slot:'neck', lvl:15},
   // Adventskalender: svg = eigene Zeichnung (Kasten -50…50), e = Emoji für Texte
+  {id:'gladiatorhelm', e:'⛑️', name:'Gladiatorhelm', slot:'hat', code:'galea', size:64, dy:4, svg:'<path d="M-30 -26 C-34 -56 -16 -70 0 -70 C16 -70 34 -56 30 -26Z" fill="#d42a3c" stroke="#8f1f2a" stroke-width="4" stroke-linejoin="round"/><path d="M-20 -30 L-25 -48" stroke="#ff6b78" stroke-width="2.5" stroke-linecap="round"/><path d="M-10 -30 L-12 -53" stroke="#ff6b78" stroke-width="2.5" stroke-linecap="round"/><path d="M0 -30 L0 -58" stroke="#ff6b78" stroke-width="2.5" stroke-linecap="round"/><path d="M10 -30 L12 -53" stroke="#ff6b78" stroke-width="2.5" stroke-linecap="round"/><path d="M20 -30 L25 -48" stroke="#ff6b78" stroke-width="2.5" stroke-linecap="round"/><path d="M-34 -28 L34 -28" stroke="#9a6a14" stroke-width="7" stroke-linecap="round"/><path d="M-42 14 C-44 -16 -24 -32 0 -32 C24 -32 44 -16 42 14 L32 14 C30 0 18 -6 0 -6 C-18 -6 -30 0 -32 14Z" fill="#e7b548" stroke="#9a6a14" stroke-width="4" stroke-linejoin="round"/><path d="M-42 10 C-46 24 -44 36 -36 44 L-28 40 C-30 30 -30 20 -32 12Z M42 10 C46 24 44 36 36 44 L28 40 C30 30 30 20 32 12Z" fill="#e7b548" stroke="#9a6a14" stroke-width="4" stroke-linejoin="round"/><path d="M-26 -18 C-18 -26 -8 -27 -2 -27" fill="none" stroke="#fff3c4" stroke-width="5" stroke-linecap="round"/><circle cx="-37" cy="30" r="2.6" fill="#fff3c4"/><circle cx="37" cy="30" r="2.6" fill="#fff3c4"/>'}, // Latein-Trainer Lektion 9
   {id:'xmasmuetze',    e:'🎅', name:'Weihnachtsmütze', slot:'hat',  advent:2,  svg:'<path d="M-36 22 C-32 -18 -4 -40 26 -30 C40 -24 46 -6 42 8 C36 -4 26 -10 16 -8 C24 2 28 12 30 22Z" fill="#e8424f" stroke="#a82634" stroke-width="4" stroke-linejoin="round"/><rect x="-42" y="16" width="78" height="18" rx="9" fill="#ffffff" stroke="#c9d1dc" stroke-width="4"/><circle cx="42" cy="10" r="11" fill="#ffffff" stroke="#c9d1dc" stroke-width="4"/>'},
   {id:'schneeflocke',  e:'❄️', name:'Schneeflocke',    slot:'side', advent:8},
   {id:'geweih',        e:'🦌', name:'Rentiergeweih',   slot:'hat',  advent:12, svg:'<path d="M-14 26 C-20 6 -30 -6 -42 -18 M-25 0 C-34 0 -42 4 -48 0 M-32 -10 C-30 -22 -24 -30 -18 -36 M14 26 C20 6 30 -6 42 -18 M25 0 C34 0 42 4 48 0 M32 -10 C30 -22 24 -30 18 -36" fill="none" stroke="#6b4426" stroke-width="12" stroke-linecap="round"/><path d="M-14 26 C-20 6 -30 -6 -42 -18 M-25 0 C-34 0 -42 4 -48 0 M-32 -10 C-30 -22 -24 -30 -18 -36 M14 26 C20 6 30 -6 42 -18 M25 0 C34 0 42 4 48 0 M32 -10 C30 -22 24 -30 18 -36" fill="none" stroke="#a8724c" stroke-width="7" stroke-linecap="round"/><path d="M-30 30 Q0 18 30 30" fill="none" stroke="#e8424f" stroke-width="7" stroke-linecap="round"/>'},
@@ -1238,6 +1221,9 @@ const UNLOCKS = {
   // Latein-Trainer (Großer Test 50 / 75 / 100 %)
   lectus:{ code:'LECTUS-2471', from:'la', furn:'chaiselongue', e:'🛋️', title:'Die römische Chaiselongue!', msg:'Zum Liegen wie die alten Römer. Du findest sie beim Einrichten 🔨 im Möbel-Katalog.' },
   laurus:{ code:'LAURUS-6385', from:'la', cloth:'lorbeerkranz', e:'🌿', title:'Der Lorbeerkranz!', msg:'Wie ein echter Caesar! Zieh ihn bei deinem Avatar an: 🎩 Kopf.' },
+  galea:{ code:'GALEA-4817', from:'la', acc:'gladiatorhelm', e:'⛑️', title:'Der Gladiatorhelm!', msg:'Ein goldener Helm mit rotem Federbusch – zieh ihn deinen Tieren an: 🧰 → 👗 Anziehen (Kopf).' },
+  currus:{ code:'CURRUS-5309', from:'la', furn:'streitwagen', e:'🛞', title:'Der römische Streitwagen!', msg:'Ein Wagen wie im Circus Maximus. Du findest ihn beim Einrichten 🔨 im Möbel-Katalog.' },
+  lupa:{ code:'LUPA-7724', from:'la', pet:'lupa', e:'🐺', title:'Lupa, die Wölfin!', msg:'Lupa wohnt jetzt in der Europa-Reise. Auuuh! Nimm sie hoch – sie galoppiert los!' },
   asinus:{ code:'ASINUS-9152', from:'la', pet:'esel', e:'🫏', title:'Asinus, der Esel!', msg:'Asinus wohnt jetzt in der Europa-Reise. I-aah! Nimm ihn hoch – er trabt los!' },
   // Bruch-Abenteuer (MathPets selbst, ohne Code): erste Aufgabe, 50, 75 und 100 richtige
   zwald: { bruch:1,   pet:'zifferfuchs', e:'🔮', title:'Neue Welt: Zahlen-Zauberwald!', msg:'Du hast das Bruch-Abenteuer begonnen! Ziffer, der Zauberfuchs, wartet im Zauberwald auf dich.' },
@@ -1306,7 +1292,6 @@ function load(){
   if (!HAB[S.me.hab]) S.me.hab = 'haus';
   S.avOwned = S.avOwned || [];
   S.advent = S.advent || [];
-  syncDisco();
   S.pets = (S.pets || []).filter(p => !A[p.type]?.advent || adventHas(A[p.type].advent)); // Kalender-Tiere erst nach ihrem Türchen (auch wenn ein Fehler sie früher verschenkt hat)
   if (HAB[S.hab]?.advent && !adventHas(HAB[S.hab].advent)) S.hab = 'wiese';
   if (S.ride && !S.pets.some(p => p.id === S.ride)) S.ride = null;
@@ -1513,6 +1498,7 @@ function petSVG(type, acc = {}){
   if (t.crest) back += P(`M56 ${top+8} C68 ${top-12} 94 ${top-20} 110 ${top-18} C96 ${top-6} 80 ${top+4} 68 ${top+12}Z`, t.crest); // Flugsaurier-Kamm
   if (t.hump) back += E(90,90,16,15,c);
   switch (t.tail){
+    case 'wolf': back += P('M76 108 C100 114 118 98 116 70 C115 58 108 48 100 42 C104 60 100 80 82 92Z', c) + P('M100 42 C108 48 115 58 116 68 C110 62 104 58 101 56Z', '#ffffff', true); break; // Wölfin: buschiger Schwanz mit heller Spitze
     case 'squirrel': back += P('M80 118 C118 118 124 70 104 44 C94 32 74 40 84 56 C92 70 90 92 76 100Z', c) + P('M86 104 C108 100 112 74 100 58', mix(c,'#ffffff',.5), true); break;
     case 'gecko':    back += P('M76 116 C100 126 114 108 104 94 C98 88 90 94 96 100 C100 108 90 112 78 108Z', c); break;
     case 'jerboa':   back += S_('M80 116 C106 120 108 94 112 76', line(c), 3) + E(112,72,6,8,'#ffffff'); break;
@@ -1628,6 +1614,7 @@ function petSVG(type, acc = {}){
   if (t.mask) face += P('M60 30 C46 18 22 28 24 54 C26 76 44 86 60 86 C76 86 94 76 96 54 C98 28 74 18 60 30Z', '#ffffff', true);
   if (t.muzzle) face += E(60, fy+8, 13, 9, b, 0, true);
   if (t.luck) face += E(60, eyY-9, 4, 8, t.luck, 0, true) + E(60, fy+9, 18, 12, b); // Stirnfleck + breite Schnauze
+  if (t.wolf) face += P('M60 38 C56 46 50 50 41 50 C31 50 25 58 27 68 C33 80 47 87 60 87 C73 87 87 80 93 68 C95 58 89 50 79 50 C70 50 64 46 60 38Z', '#ffffff', true) + E(60-eyX+1, eyY-10, 5, 3, '#ffffff', 0, true) + E(60+eyX-1, eyY-10, 5, 3, '#ffffff', 0, true); // Wölfin: helle Husky-Maske und Augenbrauen-Punkte
   if (t.blaze) face += P('M56 20 C55 30 53 40 52 50 L68 50 C67 40 65 30 64 20Z', '#ffffff', true); // weiße Blesse (Corgi)
   if (t.patches) face += Ep(60-eyX, eyY, 10, 11, t.patches, 15, true);
   if (t.pmask){ // Papillon-Maske: außen dunkel, um die Augen rotbraun, schmale weiße Blesse in der Mitte
@@ -1888,48 +1875,6 @@ function floatText(text, x, y){
   document.body.appendChild(el);
   el.animate([{ transform:'translate(-50%,0) scale(.6)', opacity:0 }, { transform:'translate(-50%,-30px) scale(1.1)', opacity:1, offset:.2 },
     { transform:'translate(-50%,-90px) scale(1)', opacity:0 }], { duration:1400, easing:'ease-out' }).onfinish = () => el.remove();
-}
-// 🪩 Discokugeln: der Latein-Trainer zählt pro Lektion (latein-v1 → disco), hier kommen nur die neuen dazu
-function syncDisco(){
-  S.disco = S.disco || 0; S.discoGot = S.discoGot || {};
-  let lat = {}; try { lat = JSON.parse(localStorage.getItem('latein-v1') || '{}').disco || {}; } catch(e){}
-  let neu = 0;
-  for (const [l, n] of Object.entries(lat)){ const d = (n | 0) - (S.discoGot[l] || 0); if (d > 0){ neu += d; S.discoGot[l] = n | 0; } }
-  if (neu){ S.disco += neu; save(); setTimeout(() => toast(`🪩 ${neu > 1 ? neu + ' neue Discokugeln' : 'Neue Discokugel'} aus dem Latein-Trainer! (🧰)`), 1200); }
-  return neu;
-}
-let discoTimer = null;
-function discoParty(){
-  if (!(S.disco > 0) || document.body.classList.contains('disco')) return;
-  S.disco--; save(); renderTreats();
-  const scene = $('#scene'), stage = scene.parentElement;
-  const fx = document.createElement('div'); fx.className = 'discofx';
-  fx.innerHTML = '<div class="beams"></div><div class="beams b2"></div><div class="flash"></div>';
-  const ball = document.createElement('div'); ball.className = 'discoball';
-  ball.innerHTML = `<svg width="112" height="162" viewBox="0 0 90 130"><line x1="45" y1="-200" x2="45" y2="44" stroke="#888" stroke-width="2"/>
-    <g class="ball"><defs><radialGradient id="dbg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c9d3e6"/><stop offset="1" stop-color="#6c7a99"/></radialGradient>
-    <pattern id="dbp" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="none" stroke="#5a6684" stroke-width="1"/></pattern></defs>
-    <circle cx="45" cy="84" r="40" fill="url(#dbg)"/><circle cx="45" cy="84" r="40" fill="url(#dbp)" opacity=".6"/>
-    <circle cx="32" cy="70" r="5" fill="#fff"/><circle cx="58" cy="96" r="3" fill="#fff" opacity=".8"/></g></svg>`;
-  const top = scene.offsetTop + 34; // unter der oberen Leiste
-  ball.style.top = top + 'px'; fx.querySelectorAll('.beams').forEach(b => b.style.top = (top + 90) + 'px');
-  stage.appendChild(fx); stage.appendChild(ball);
-  document.body.classList.add('disco');
-  toast('🪩 Party! Alle tanzen!');
-  // Discomusik: Bass, Klatschen und eine kleine Melodie
-  const mel = [523,659,784,659,880,784,659,587], bpm = 0.25;
-  let beat = 0;
-  const music = setInterval(() => {
-    tone(beat % 2 ? 110 : 82, .12, 'square', 0, .1);
-    if (beat % 2) tone(1800, .03, 'triangle', 0, .05, 400);
-    if (beat % 4 === 0 || beat % 4 === 3) tone(mel[(beat >> 1) % mel.length], .18, 'triangle', 0, .08);
-    beat++;
-  }, bpm * 1000);
-  clearTimeout(discoTimer);
-  discoTimer = setTimeout(() => {
-    clearInterval(music); document.body.classList.remove('disco');
-    fx.remove(); ball.animate([{ transform:'translate(-50%,0)' }, { transform:'translate(-50%,-110%)' }], { duration:600 }).onfinish = () => ball.remove();
-  }, 20000);
 }
 function toast(text){
   const el = document.createElement('div');
@@ -3516,8 +3461,6 @@ function wake(){
 ['pointerdown','pointermove','keydown','wheel','focus'].forEach(t => window.addEventListener(t, wake, { passive:true }));
 window.addEventListener('blur', () => { clearTimeout(idleT); lastAct = 0; document.documentElement.classList.add('still'); });
 wake();
-document.addEventListener('visibilitychange', () => { if (!document.hidden && syncDisco()) renderTreats();
-});
 document.addEventListener('visibilitychange', () => { // App im Hintergrund = nicht im Schloss
   if (document.hidden) netLeave();
   else if (HAB[S.hab]?.shared && $('#world').classList.contains('active')) netJoin();
@@ -3532,7 +3475,6 @@ function toolList(){
     ...(HAB[S.hab].shared && canBuild() ? [['buildBtn','🔨','Einrichten']] : []),
     ...(HAB[S.hab].shared ? [['chatBtn','💬', NET.chatOpen ? 'Chat zu' : 'Chat'],['bringBtn','🐾','Tiere mitbringen'],['codeBtn','🔑','Weltcode']] : []),
     ...(sledOpen() && !HAB[S.hab].indoor && !HAB[S.hab].shared ? [['sledBtn','🛷','Schlittenfahrt']] : []),
-    ...(S.disco > 0 ? [['discoBtn','🪩',`Discokugel ×${S.disco}`]] : []),
     ['adventBtn','🗓️','Adventskalender'],
     ['wardBtn','👗','Anziehen'],['albumBtn','📖','Album'],['redeemBtn','🎁','Code einlösen'],['learnBtn','📚','Mehr lernen'],
     ['calmBtn', S.calm ? '🐇' : '🐢', S.calm ? 'Mehr Bewegung' : 'Weniger Bewegung'],
@@ -3563,7 +3505,6 @@ function runTool(id){
   if (id === 'learnBtn') $('#learnModal').classList.add('open');
   if (id === 'sledBtn') openSled();
   if (id === 'adventBtn') openAdvent();
-  if (id === 'discoBtn') discoParty();
   if (id === 'calmBtn'){ S.calm = !S.calm; save(); applyCalm(); }
   if (id === 'chatBtn'){
     NET.chatOpen = !NET.chatOpen;
