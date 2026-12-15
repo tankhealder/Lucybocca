@@ -173,6 +173,8 @@ body.disco #mascot,body.disco .papstars{animation:ddance .5s ease-in-out infinit
 body.disco .choice,body.disco .row,body.disco .papbtn,body.disco .box,body.disco .qcard{animation:dglow 1.2s linear infinite,dwiggle .5s ease-in-out infinite alternate}
 body.disco .row:nth-child(2n),body.disco .choice:nth-child(2n){animation-delay:-.4s,-.25s}
 body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
+.discoesel{position:fixed;left:0;top:0;width:min(58vw,260px);z-index:62;pointer-events:none;filter:drop-shadow(0 0 18px #ff3cc8)}
+.discoesel .bop{animation:ddance .45s ease-in-out infinite alternate;transform-origin:50% 90%}
 @keyframes dpulse{50%{transform:scale(1.12)}}
 @keyframes dspin{to{transform:rotate(360deg)}}
 @keyframes ddrop{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
@@ -1137,7 +1139,14 @@ $('#discoBtn').onclick = () => {
     <circle cx="45" cy="84" r="40" fill="url(#dbg)"/><circle cx="45" cy="84" r="40" fill="url(#dbp)" opacity=".6"/>
     <circle cx="32" cy="70" r="5" fill="#fff"/><circle cx="58" cy="96" r="3" fill="#fff" opacity=".8"/></g></svg>`;
   ball.style.top = ($('header').getBoundingClientRect().bottom - 10) + 'px';
-  document.body.append(fx, ball); document.body.classList.add('disco');
+  // großer Asinus tanzt im unteren Zwei-Drittel des Bildschirms herum
+  const esel = document.createElement('div'); esel.className = 'discoesel';
+  esel.innerHTML = `<div class="bop">${petSVG('esel')}</div>`;
+  const W = Math.min(innerWidth * .58, 260), H = W * 154 / 120;
+  const spot = () => ({ x: Math.random() * (innerWidth - W), y: innerHeight / 3 + Math.random() * Math.max(0, innerHeight * 2 / 3 - H) });
+  const pts = Array.from({ length: 12 }, spot);
+  esel.animate(pts.map((p, i) => ({ transform: `translate(${p.x}px,${p.y}px) rotate(${i % 2 ? 10 : -10}deg) scaleX(${i % 4 < 2 ? 1 : -1})` })), { duration: 20000, easing: 'ease-in-out', fill: 'forwards' });
+  document.body.append(fx, ball, esel); document.body.classList.add('disco');
   toast('🪩 Party! I-aah! Alle tanzen!');
   const mel = [523,659,784,659,880,784,659,587]; let beat = 0;
   const music = setInterval(() => {
@@ -1149,7 +1158,7 @@ $('#discoBtn').onclick = () => {
   }, 250);
   clearTimeout(discoTimer);
   discoTimer = setTimeout(() => {
-    clearInterval(music); document.body.classList.remove('disco'); fx.remove();
+    clearInterval(music); document.body.classList.remove('disco'); fx.remove(); esel.remove();
     ball.animate([{ transform:'translate(-50%,0)' }, { transform:'translate(-50%,-120%)' }], { duration:600 }).onfinish = () => ball.remove();
   }, 20000);
 };
