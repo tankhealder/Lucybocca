@@ -79,6 +79,8 @@ main{flex:1;position:relative;min-height:0}
 .choice.ok{background:#d6f5df;box-shadow:inset 0 0 0 3px var(--green)}
 .choice.no{background:#ffdede;box-shadow:inset 0 0 0 3px var(--red)}
 /* Pappadin: gemischtes Lernen mit 3 Sternen pro Wort (wie Karteikarten) */
+.lsel{width:100%;font:inherit;font-size:19px;font-weight:700;color:var(--ink);border:3px solid #e8dfd0;border-radius:14px;padding:9px 12px;background:#fff}
+.lsel:focus{outline:none;border-color:var(--purple)}
 .papbtn{max-width:620px;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#c8553d,#e8873a);color:#fff;text-align:left;box-shadow:0 5px 0 #9c3b28}
 .papbtn:active{transform:translateY(3px)}
 .papbtn .e{font-size:44px;font-family:var(--emoji);line-height:1}
@@ -169,7 +171,7 @@ main{flex:1;position:relative;min-height:0}
       <div class="hero"><div class="mascot" id="mascot"></div><div class="speech" id="say">Salve! Ich bin Asinus, der Esel. Lernen wir Latein!</div></div>
       <button class="papbtn" id="papBtn"><span class="e">🫏</span><span><b>Pappadin</b><small id="papInfo">Gemischt lernen – jedes Wort bis 3 Sterne</small></span></button>
       <div class="box rank"><b id="rankName"></b> · <span id="rankInfo"></span><div class="bar"><i id="rankBar" style="width:0"></i></div></div>
-      <div class="box"><p class="label">Welche Vokabeln?</p><div class="chips" id="lessonChips"></div></div>
+      <div class="box"><label class="label" for="lessonSel" style="display:block">Welche Lektion?</label><select id="lessonSel" class="lsel"></select></div>
       <div class="modes">
         <button class="mode" data-mode="progress"><span class="e">⭐</span><b>Fortschritt</b><small>Was kannst du schon?</small></button>
         <button class="mode" data-mode="codes"><span class="e">🎁</span><b>Meine Codes</b><small>Belohnungen für MathPets</small></button>
@@ -243,7 +245,7 @@ main{flex:1;position:relative;min-height:0}
 <div class="modal" id="codesModal"><div class="mcard">
   <div class="big">🎁</div>
   <h2>Codes für MathPets</h2>
-  <p>Lerne mit <b>🫏 Pappadin</b>: Je mehr Wörter ⭐⭐⭐ haben, desto mehr Codes gibt es für MathPets. Dort: 🧰 → <b>🎁 Code einlösen</b>.</p>
+  <p>Lerne mit <b>🫏 Pappadin</b>: In jeder Lektion gibt es alle 10 % gelernter Wörter eine <b>🪩 Discokugel</b> – sie kommt auf diesem Handy von allein in MathPets an (🧰-Menü). Die Preise von Lektion 8 gibt es als Code: in MathPets 🧰 → <b>🎁 Code einlösen</b>.</p>
   <div class="list" id="codesList"></div>
   <div class="btns"><button class="btn" data-close>Schließen</button></div>
 </div></div>
@@ -631,9 +633,9 @@ try { G = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { G = {}; }
 G = Object.assign({ sound:true, k:{}, lessons:LESSONS.map(l => l.id), dir:'mix', how:'type', best:0, codes:[] }, G); // codes: verdiente MathPets-Codes
 if (!G.name){ try { G.name = JSON.parse(localStorage.getItem('geo-v1'))?.name || ''; } catch {} } // gleicher Spitzname wie im Europa-Entdecker
 // neue Lektionen sind beim ersten Öffnen gleich mit ausgewählt; alte/unbekannte fliegen raus
-G.known = G.known || ['v1l8'];
-LESSONS.forEach(L => { if (!G.known.includes(L.id)){ G.known.push(L.id); if (!G.lessons.includes(L.id)) G.lessons.push(L.id); } });
-G.lessons = G.lessons.filter(id => LESSONS.some(L => L.id === id)); if (!G.lessons.length) G.lessons = LESSONS.map(L => L.id);
+// immer eine Lektion; beim Öffnen ist die neueste ausgewählt. Fortschritt, Sterne und Preise gelten pro Lektion.
+G.lesson = LESSONS[LESSONS.length - 1].id; G.lessons = [G.lesson];
+G.disco = G.disco || {}; // Discokugeln für MathPets: pro Lektion 0–10 (alle 10 % gelernter Wörter eine)
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const know = id => G.k[id] ||= { ld:0, dl:0, gr:0, row:0 };
 const hasGroup = w => w.grp !== 'w'; // Verben und Nomen haben eine Konjugation/Deklination
@@ -738,7 +740,7 @@ function check(w, dir, input){
 /* ================= Startseite ================= */
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu'){ renderMenu(); papRender(); } }
 function renderMenu(){
-  $('#lessonChips').innerHTML = LESSONS.map(L => `<button class="chip ${G.lessons.includes(L.id) ? 'on' : ''}" data-l="${L.id}">${L.title} · ${L.words.length}</button>`).join('');
+  $('#lessonSel').innerHTML = [...LESSONS].reverse().map(L => `<option value="${L.id}" ${L.id === G.lesson ? 'selected' : ''}>${L.title} · ${L.words.length} Wörter</option>`).join('');
   const s = pool().reduce((a, w) => a + starsOf(w.id), 0), max = pool().length * 3;
   const scale = max / 66; // Ränge passen sich der Wortzahl an
   const r = [...RANKS].reverse().find(([m]) => s >= m * scale), next = RANKS.find(([m]) => m * scale > s);
@@ -750,8 +752,7 @@ function renderMenu(){
   $('#say').textContent = s === 0 ? 'Salve! Ich bin Asinus, der Esel (asinus 🫏). Lernen wir Latein!'
     : pick([`Optime! Du hast schon ${s} Sterne! ⭐`, 'Weißt du noch, was „equus“ heißt? 🐴', 'Properare – beeil dich, die nächste Runde wartet! 🏃', 'Repetitio est mater studiorum – Wiederholen hilft! 📜', 'I-aah! Noch eine Runde? 🫏']);
 }
-$('#lessonChips').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return;
-  const id = b.dataset.l; G.lessons = G.lessons.includes(id) ? (G.lessons.length > 1 ? G.lessons.filter(x => x !== id) : G.lessons) : [...G.lessons, id]; save(); SFX.tap(); renderMenu(); };
+$('#lessonSel').onchange = e => { G.lesson = e.target.value; G.lessons = [G.lesson]; save(); SFX.tap(); renderMenu(); papRender(); };
 
 /* ================= Üben und Test ================= */
 let mode = null, Q = null, round = null;
@@ -798,7 +799,11 @@ const LAT_CODES = [
 const codeRows = () => LAT_CODES.map(c => G.codes.includes(c.key)
   ? `<div class="row"><span class="p">${c.e}</span><span class="n">${c.what}<br><span class="code">${c.code}</span></span><button class="copy" data-code="${c.code}">📋</button></div>`
   : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>${c.need * 100} % der Wörter mit ⭐⭐⭐ in Pappadin</small></span></div>`).join('');
-function openCodes(){ $('#codesList').innerHTML = codeRows(); $('#codesModal').classList.add('open'); }
+function openCodes(){
+  const disco = [...LESSONS].reverse().map(L => `<div class="row"><span class="p">🪩</span><span class="n">${L.title}<small>${G.disco[L.id] || 0} von 10 Discokugeln</small></span></div>`).join('');
+  $('#codesList').innerHTML = disco + `<p style="margin:10px 0 2px;font-weight:700;color:var(--ink)">Lektion 8: Sonderpreise</p>` + codeRows();
+  $('#codesModal').classList.add('open');
+}
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-code]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.code); toast('Code kopiert! 📋 Jetzt in MathPets einlösen'); } catch { toast('Code: ' + b.dataset.code); }
@@ -1004,7 +1009,7 @@ $('#memoGrid').onclick = e => {
 
 /* ================= Fortschritt ================= */
 function openProgress(){
-  $('#progList').innerHTML = LESSONS.map(L => `<h3 style="text-align:left;margin:10px 0 4px">${L.title}</h3>` + L.words.map(([la]) => {
+  $('#progList').innerHTML = LESSONS.filter(L => L.id === G.lesson).map(L => `<h3 style="text-align:left;margin:10px 0 4px">${L.title}</h3>` + L.words.map(([la]) => { // nur die gewählte Lektion
     const w = WORD[L.id + ':' + la], s = starsOf(w.id);
     return `<div class="row"><span class="n">${esc(w.forms)}<small>${esc(w.de)}</small></span><span class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3 - s)}</span></div>`;
   }).join('')).join('');
@@ -1013,7 +1018,7 @@ function openProgress(){
 let resetArmed = false;
 $('#progReset').onclick = () => {
   if (!resetArmed){ resetArmed = true; $('#progReset').textContent = 'Wirklich? Nochmal tippen'; setTimeout(() => { resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; }, 3000); return; }
-  G.k = {}; G.best = 0; save(); resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; openProgress(); renderMenu();
+  lessonWords(G.lesson).forEach(w => { (G.pap ||= {})[w.id] = { s:0, t:0 }; }); save(); resetArmed = false; $('#progReset').textContent = 'Zurücksetzen'; openProgress(); renderMenu(); papRender(); // nur diese Lektion; verdiente Discokugeln bleiben
 };
 
 /* ================= Bestenliste (Firebase, gleiches Projekt wie MathPets und Europa-Entdecker) =================
@@ -1070,13 +1075,22 @@ $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#na
    Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Deutsch → Latein eintippen, 3) Präsens-Endungen untereinander */
 const PAP_WEEK = 7 * 864e5;
 const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
-// Codes für MathPets: Anteil der Wörter, die schon einmal ⭐⭐⭐ hatten (t > 0), in den ausgewählten Lektionen
-const papMastered = () => { const all = pool(); return all.length ? all.filter(w => papOf(w.id).t > 0).length / all.length : 0; };
+// Preise pro Lektion: Anteil der Wörter einer Lektion, die schon einmal ⭐⭐⭐ hatten (t > 0)
+const lessonWords = id => WORDS.filter(w => w.lesson === id);
+const papMastered = (id = G.lesson) => { const all = lessonWords(id); return all.length ? all.filter(w => papOf(w.id).t > 0).length / all.length : 0; };
+const discoOf = (id = G.lesson) => Math.min(10, Math.floor(papMastered(id) * 10 + 1e-9)); // alle 10 % eine Discokugel
+const CODE_LESSON = 'v1l8'; // Lorbeerkranz, Chaiselongue, Esel gehören zu Lektion 8
 function papAward(){
-  const pct = papMastered(), fresh = LAT_CODES.filter(c => pct >= c.need && !G.codes.includes(c.key));
+  const got = discoOf(), had = G.disco[G.lesson] || 0;
+  if (got > had){ // neue Discokugeln – MathPets holt sie sich auf diesem Gerät automatisch
+    G.disco[G.lesson] = got; save();
+    setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 60); toast(`🪩 ${got - had > 1 ? (got - had) + ' neue Discokugeln' : 'Neue Discokugel'} für MathPets! (${got}/10 in dieser Lektion)`); }, 700);
+  }
+  if (G.lesson !== CODE_LESSON) return;
+  const pct = papMastered(CODE_LESSON), fresh = LAT_CODES.filter(c => pct >= c.need && !G.codes.includes(c.key));
   if (!fresh.length) return;
   G.codes = [...G.codes, ...fresh.map(c => c.key)]; save();
-  setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 80); toast(`Neuer Code für MathPets! ${fresh.map(c => c.e).join(' ')} 🎁`); openCodes(); }, 900);
+  setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 80); toast(`Neuer Code für MathPets! ${fresh.map(c => c.e).join(' ')} 🎁`); openCodes(); }, 2600);
 }
 const papDone = w => { const q = papOf(w.id); return q.s >= 3 && Date.now() - q.t < PAP_WEEK; };
 const papList = () => pool().filter(w => !papDone(w));
@@ -1089,9 +1103,9 @@ const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3','ao'];
 let PQ = null, papLast = null;
 function papRender(){
   const all = pool(), done = all.filter(papDone).length;
-  const next = LAT_CODES.find(c => !G.codes.includes(c.key));
+  const d = G.disco[G.lesson] || 0;
   $('#papInfo').textContent = (all.length && done === all.length ? 'Alles gelernt! 🎉 Tippe für eine neue Runde' : `${done} von ${all.length} Wörtern mit ⭐⭐⭐`)
-    + (next ? ` · ${next.e} bei ${next.need * 100} %` : '');
+    + ` · 🪩 ${d}/10` + (d < 10 ? ` (nächste bei ${(d + 1) * 10} %)` : '');
 }
 function startPap(){
   if (!papList().length){
@@ -1221,6 +1235,7 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
 });
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
+LESSONS.forEach(L => { const d = discoOf(L.id); if (d > (G.disco[L.id] || 0)) G.disco[L.id] = d; }); save(); // schon Gelerntes zählt gleich
 papRender();
 $('#mascot').innerHTML = petSVG('esel');
 $('#mascot').onclick = () => { SFX.hee(); toast('I-aah! 🫏 (Esel auf Latein: asinus)'); $('#mascot').classList.add('happy'); setTimeout(() => $('#mascot').classList.remove('happy'), 1200); };

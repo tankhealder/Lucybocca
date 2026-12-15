@@ -550,6 +550,26 @@ nav{display:flex;gap:10px;padding:8px 16px calc(10px + env(safe-area-inset-botto
 html.calm :is(.fx,.bob,.cloud,.tcloud,.eo,.ltail){animation:none!important}
 /* Niemand spielt / Fenster nicht aktiv: alle Dauer-Animationen anhalten */
 html.still *,html.still *::before,html.still *::after{animation-play-state:paused!important}
+/* 🪩 Discokugel-Party */
+.discofx{position:absolute;inset:0;pointer-events:none;z-index:40;overflow:hidden;mix-blend-mode:screen}
+.discofx .beams{position:absolute;left:50%;top:60px;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;
+  background:repeating-conic-gradient(from 0deg,rgba(255,60,200,.45) 0 6deg,transparent 6deg 20deg,rgba(60,220,255,.45) 20deg 26deg,transparent 26deg 40deg,rgba(255,240,60,.45) 40deg 46deg,transparent 46deg 60deg);
+  animation:dspin 4s linear infinite}
+.discofx .beams.b2{animation-duration:6s;animation-direction:reverse;opacity:.7}
+.discofx .flash{position:absolute;inset:0;animation:dflash 1.6s steps(1) infinite}
+.discoball{position:absolute;left:50%;top:0;overflow:visible;z-index:41;transform:translateX(-50%);pointer-events:none;animation:ddrop .8s ease-out both}
+.discoball .ball{animation:dspin 3s linear infinite;transform-origin:50% 50%;filter:drop-shadow(0 0 14px #fff)}
+body.disco #pets .pet .inner{animation:ddance .5s ease-in-out infinite alternate,dglow 1.2s linear infinite!important}
+body.disco #pets .pet:nth-child(2n) .inner{animation-duration:.42s,1.2s!important;animation-delay:-.2s,-.4s!important}
+body.disco #pets .pet:nth-child(3n) .inner{animation-name:ddance2,dglow!important}
+body.disco .scene{animation:dhue 2.4s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
+@keyframes ddrop{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
+@keyframes dflash{0%{background:rgba(255,0,180,.18)}25%{background:rgba(0,200,255,.18)}50%{background:rgba(255,230,0,.18)}75%{background:rgba(120,255,80,.18)}}
+@keyframes ddance{from{transform:translateY(0) rotate(-12deg) scale(1)}to{transform:translateY(-22%) rotate(12deg) scale(1.08,.95)}}
+@keyframes ddance2{0%{transform:rotate(0) scale(1)}50%{transform:translateY(-15%) rotate(180deg) scale(1.1)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes dglow{0%{filter:drop-shadow(0 0 10px #ff3cc8) hue-rotate(0deg)}33%{filter:drop-shadow(0 0 12px #3cdcff) hue-rotate(120deg)}66%{filter:drop-shadow(0 0 12px #fff03c) hue-rotate(240deg)}100%{filter:drop-shadow(0 0 10px #ff3cc8) hue-rotate(360deg)}}
+@keyframes dhue{0%{filter:saturate(1.5) brightness(.85)}50%{filter:saturate(2) brightness(1.05) hue-rotate(40deg)}100%{filter:saturate(1.5) brightness(.85)}}
 </style>
 </head>
 <body>
@@ -1286,6 +1306,7 @@ function load(){
   if (!HAB[S.me.hab]) S.me.hab = 'haus';
   S.avOwned = S.avOwned || [];
   S.advent = S.advent || [];
+  syncDisco();
   S.pets = (S.pets || []).filter(p => !A[p.type]?.advent || adventHas(A[p.type].advent)); // Kalender-Tiere erst nach ihrem Türchen (auch wenn ein Fehler sie früher verschenkt hat)
   if (HAB[S.hab]?.advent && !adventHas(HAB[S.hab].advent)) S.hab = 'wiese';
   if (S.ride && !S.pets.some(p => p.id === S.ride)) S.ride = null;
@@ -1867,6 +1888,48 @@ function floatText(text, x, y){
   document.body.appendChild(el);
   el.animate([{ transform:'translate(-50%,0) scale(.6)', opacity:0 }, { transform:'translate(-50%,-30px) scale(1.1)', opacity:1, offset:.2 },
     { transform:'translate(-50%,-90px) scale(1)', opacity:0 }], { duration:1400, easing:'ease-out' }).onfinish = () => el.remove();
+}
+// 🪩 Discokugeln: der Latein-Trainer zählt pro Lektion (latein-v1 → disco), hier kommen nur die neuen dazu
+function syncDisco(){
+  S.disco = S.disco || 0; S.discoGot = S.discoGot || {};
+  let lat = {}; try { lat = JSON.parse(localStorage.getItem('latein-v1') || '{}').disco || {}; } catch(e){}
+  let neu = 0;
+  for (const [l, n] of Object.entries(lat)){ const d = (n | 0) - (S.discoGot[l] || 0); if (d > 0){ neu += d; S.discoGot[l] = n | 0; } }
+  if (neu){ S.disco += neu; save(); setTimeout(() => toast(`🪩 ${neu > 1 ? neu + ' neue Discokugeln' : 'Neue Discokugel'} aus dem Latein-Trainer! (🧰)`), 1200); }
+  return neu;
+}
+let discoTimer = null;
+function discoParty(){
+  if (!(S.disco > 0) || document.body.classList.contains('disco')) return;
+  S.disco--; save(); renderTreats();
+  const scene = $('#scene'), stage = scene.parentElement;
+  const fx = document.createElement('div'); fx.className = 'discofx';
+  fx.innerHTML = '<div class="beams"></div><div class="beams b2"></div><div class="flash"></div>';
+  const ball = document.createElement('div'); ball.className = 'discoball';
+  ball.innerHTML = `<svg width="112" height="162" viewBox="0 0 90 130"><line x1="45" y1="-200" x2="45" y2="44" stroke="#888" stroke-width="2"/>
+    <g class="ball"><defs><radialGradient id="dbg" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c9d3e6"/><stop offset="1" stop-color="#6c7a99"/></radialGradient>
+    <pattern id="dbp" width="9" height="9" patternUnits="userSpaceOnUse"><rect width="9" height="9" fill="none" stroke="#5a6684" stroke-width="1"/></pattern></defs>
+    <circle cx="45" cy="84" r="40" fill="url(#dbg)"/><circle cx="45" cy="84" r="40" fill="url(#dbp)" opacity=".6"/>
+    <circle cx="32" cy="70" r="5" fill="#fff"/><circle cx="58" cy="96" r="3" fill="#fff" opacity=".8"/></g></svg>`;
+  const top = scene.offsetTop + 34; // unter der oberen Leiste
+  ball.style.top = top + 'px'; fx.querySelectorAll('.beams').forEach(b => b.style.top = (top + 90) + 'px');
+  stage.appendChild(fx); stage.appendChild(ball);
+  document.body.classList.add('disco');
+  toast('🪩 Party! Alle tanzen!');
+  // Discomusik: Bass, Klatschen und eine kleine Melodie
+  const mel = [523,659,784,659,880,784,659,587], bpm = 0.25;
+  let beat = 0;
+  const music = setInterval(() => {
+    tone(beat % 2 ? 110 : 82, .12, 'square', 0, .1);
+    if (beat % 2) tone(1800, .03, 'triangle', 0, .05, 400);
+    if (beat % 4 === 0 || beat % 4 === 3) tone(mel[(beat >> 1) % mel.length], .18, 'triangle', 0, .08);
+    beat++;
+  }, bpm * 1000);
+  clearTimeout(discoTimer);
+  discoTimer = setTimeout(() => {
+    clearInterval(music); document.body.classList.remove('disco');
+    fx.remove(); ball.animate([{ transform:'translate(-50%,0)' }, { transform:'translate(-50%,-110%)' }], { duration:600 }).onfinish = () => ball.remove();
+  }, 20000);
 }
 function toast(text){
   const el = document.createElement('div');
@@ -3453,6 +3516,8 @@ function wake(){
 ['pointerdown','pointermove','keydown','wheel','focus'].forEach(t => window.addEventListener(t, wake, { passive:true }));
 window.addEventListener('blur', () => { clearTimeout(idleT); lastAct = 0; document.documentElement.classList.add('still'); });
 wake();
+document.addEventListener('visibilitychange', () => { if (!document.hidden && syncDisco()) renderTreats();
+});
 document.addEventListener('visibilitychange', () => { // App im Hintergrund = nicht im Schloss
   if (document.hidden) netLeave();
   else if (HAB[S.hab]?.shared && $('#world').classList.contains('active')) netJoin();
@@ -3467,6 +3532,7 @@ function toolList(){
     ...(HAB[S.hab].shared && canBuild() ? [['buildBtn','🔨','Einrichten']] : []),
     ...(HAB[S.hab].shared ? [['chatBtn','💬', NET.chatOpen ? 'Chat zu' : 'Chat'],['bringBtn','🐾','Tiere mitbringen'],['codeBtn','🔑','Weltcode']] : []),
     ...(sledOpen() && !HAB[S.hab].indoor && !HAB[S.hab].shared ? [['sledBtn','🛷','Schlittenfahrt']] : []),
+    ...(S.disco > 0 ? [['discoBtn','🪩',`Discokugel ×${S.disco}`]] : []),
     ['adventBtn','🗓️','Adventskalender'],
     ['wardBtn','👗','Anziehen'],['albumBtn','📖','Album'],['redeemBtn','🎁','Code einlösen'],['learnBtn','📚','Mehr lernen'],
     ['calmBtn', S.calm ? '🐇' : '🐢', S.calm ? 'Mehr Bewegung' : 'Weniger Bewegung'],
@@ -3497,6 +3563,7 @@ function runTool(id){
   if (id === 'learnBtn') $('#learnModal').classList.add('open');
   if (id === 'sledBtn') openSled();
   if (id === 'adventBtn') openAdvent();
+  if (id === 'discoBtn') discoParty();
   if (id === 'calmBtn'){ S.calm = !S.calm; save(); applyCalm(); }
   if (id === 'chatBtn'){
     NET.chatOpen = !NET.chatOpen;
