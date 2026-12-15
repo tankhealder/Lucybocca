@@ -158,7 +158,8 @@ main{flex:1;position:relative;min-height:0}
 @media (prefers-reduced-motion:reduce){.mascot{animation:none}.flip .in{transition:none}}
 @media (max-width:420px){header{gap:6px;padding:8px 10px}.iconbtn{width:35px;height:35px;font-size:17px}.logo{font-size:16px!important}.pill{padding:5px 8px;font-size:15px}} /* Platz für 🐾 auf dem Handy */
 /* 🪩 Discokugel-Party */
-.discobtn{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:linear-gradient(135deg,#ffe0f3,#d8f4ff)}
+.discobtn{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:0;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:16px;color:var(--ink);background:linear-gradient(135deg,#ffe0f3,#d8f4ff);border-radius:18px;padding:6px 10px;box-shadow:0 3px 0 rgba(47,59,74,.12)}
+.discobtn .db{font-family:var(--emoji);font-size:32px;line-height:1.1}
 .discobtn:disabled{opacity:.45;cursor:default}
 .discobtn.has{animation:dpulse 1.6s ease-in-out infinite}
 .discofx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;mix-blend-mode:multiply}
@@ -169,12 +170,14 @@ main{flex:1;position:relative;min-height:0}
 .discofx .flash{position:absolute;inset:0;animation:dflash 1.6s steps(1) infinite}
 .discoball{position:fixed;left:50%;top:0;z-index:61;pointer-events:none;transform:translateX(-50%);animation:ddrop .8s ease-out both}
 .discoball .ball{animation:dspin 3s linear infinite;transform-origin:45px 84px;filter:drop-shadow(0 0 14px #fff)}
-body.disco #mascot,body.disco .papstars{animation:ddance .5s ease-in-out infinite alternate,dglow 1.2s linear infinite}
+body.disco #mascot{visibility:hidden}
+body.disco .papstars{animation:ddance .5s ease-in-out infinite alternate,dglow 1.2s linear infinite}
 body.disco .choice,body.disco .row,body.disco .papbtn,body.disco .box,body.disco .qcard{animation:dglow 1.2s linear infinite,dwiggle .5s ease-in-out infinite alternate}
 body.disco .row:nth-child(2n),body.disco .choice:nth-child(2n){animation-delay:-.4s,-.25s}
 body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
 .discoesel{position:fixed;left:0;top:0;width:min(58vw,260px);z-index:62;pointer-events:none;filter:drop-shadow(0 0 18px #ff3cc8)}
-.discoesel .bop{animation:ddance .45s ease-in-out infinite alternate;transform-origin:50% 90%}
+.discoesel .bop{animation:dhop .45s ease-in-out infinite alternate;transform-origin:50% 90%}
+@keyframes dhop{from{transform:translateY(0) scale(1,1)}to{transform:translateY(-16%) scale(.96,1.04)}}
 @keyframes dpulse{50%{transform:scale(1.12)}}
 @keyframes dspin{to{transform:rotate(360deg)}}
 @keyframes ddrop{from{transform:translate(-50%,-110%)}to{transform:translate(-50%,0)}}
@@ -191,14 +194,13 @@ body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
     <div class="logo"><span>🏛️</span> Latein-Trainer</div>
     <div class="grow"></div>
     <div class="pill" id="hudStars">⭐ 0</div>
-    <button class="pill discobtn" id="discoBtn" aria-label="Discokugel – Party!">🪩 <span id="discoN">0</span></button>
     <a class="iconbtn" href="index.html" aria-label="Zu MathPets" style="display:grid;place-items:center;text-decoration:none">🐾</a>
     <button class="iconbtn" id="soundBtn" aria-label="Ton an/aus">🔊</button>
     <button class="iconbtn" id="homeBtn" aria-label="Startseite">🏠</button>
   </header>
   <main>
     <section class="screen active" id="menu">
-      <div class="hero"><div class="mascot" id="mascot"></div><div class="speech" id="say">Salve! Ich bin Asinus, der Esel. Lernen wir Latein!</div></div>
+      <div class="hero"><div class="mascot" id="mascot"></div><div class="speech" id="say">Salve! Ich bin Asinus, der Esel. Lernen wir Latein!</div><button class="discobtn" id="discoBtn" aria-label="Discokugel – Party!"><span class="db">🪩</span><span id="discoN">0</span></button></div>
       <div class="box"><label class="label" for="lessonSel" style="display:block">Welche Lektion?</label><select id="lessonSel" class="lsel"></select></div>
       <button class="papbtn" id="papBtn"><span class="e">🚀</span><span><b>Los geht's!</b><small id="papInfo"></small></span></button>
       <div class="box progbox"><p class="label">Dein Fortschritt ⭐</p>
@@ -299,7 +301,9 @@ body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
 <script>
 /* ================= Asinus: dieselbe Zeichnung wie in MathPets (aus Lucybocca/index.html übernommen) ================= */
 const A = { esel: {hab:'reise', name:'Asinus', label:'Esel', g:'der', c:'#a9a4b8', b:'#ebe8f2', ears:'donkey', earC:'#9a95aa', inner:'#f2c9d6', hair:'#5b566b', tail:'horse', muzzle:true, nose:'nostrils', mouth:'smile', fav:'karotte', say:'I-aah! Salve! 🫏'} };
-const ACCM = {};
+const ACCM = {
+  coolshades: { e:'🕶️', size:44, svg:'<path d="M-46 -10 L46 -10" stroke="#1d1d2b" stroke-width="6" stroke-linecap="round"/><path d="M-44 -12 L-6 -12 C-6 8 -14 18 -26 18 C-40 18 -46 6 -44 -12Z" fill="#1d1d2b"/><path d="M44 -12 L6 -12 C6 8 14 18 26 18 C40 18 46 6 44 -12Z" fill="#1d1d2b"/><path d="M-36 -6 L-22 -6 M28 -6 L38 -6" stroke="#8fe3ff" stroke-width="4" stroke-linecap="round"/><path d="M-6 -10 Q0 -14 6 -10" fill="none" stroke="#1d1d2b" stroke-width="5"/>' },
+};
 const INK = '#2d2440';
 function mix(a, b, t){
   const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
@@ -1141,11 +1145,11 @@ $('#discoBtn').onclick = () => {
   ball.style.top = ($('header').getBoundingClientRect().bottom - 10) + 'px';
   // großer Asinus tanzt im unteren Zwei-Drittel des Bildschirms herum
   const esel = document.createElement('div'); esel.className = 'discoesel';
-  esel.innerHTML = `<div class="bop">${petSVG('esel')}</div>`;
+  esel.innerHTML = `<div class="bop">${petSVG('esel', { eyes:'coolshades' })}</div>`;
   const W = Math.min(innerWidth * .58, 260), H = W * 154 / 120;
   const spot = () => ({ x: Math.random() * (innerWidth - W), y: innerHeight / 3 + Math.random() * Math.max(0, innerHeight * 2 / 3 - H) });
   const pts = Array.from({ length: 12 }, spot);
-  esel.animate(pts.map((p, i) => ({ transform: `translate(${p.x}px,${p.y}px) rotate(${i % 2 ? 10 : -10}deg) scaleX(${i % 4 < 2 ? 1 : -1})` })), { duration: 20000, easing: 'ease-in-out', fill: 'forwards' });
+  esel.animate(pts.map((p, i) => ({ transform: `translate(${p.x}px,${p.y}px)` })), { duration: 20000, easing: 'ease-in-out', fill: 'forwards' });
   document.body.append(fx, ball, esel); document.body.classList.add('disco');
   toast('🪩 Party! I-aah! Alle tanzen!');
   const mel = [523,659,784,659,880,784,659,587]; let beat = 0;
