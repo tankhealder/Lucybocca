@@ -78,6 +78,25 @@ main{flex:1;position:relative;min-height:0}
 .choice{background:#fff;border-radius:16px;padding:14px 10px;font-size:18px;font-weight:600;box-shadow:0 4px 0 rgba(47,59,74,.12);min-height:58px}
 .choice.ok{background:#d6f5df;box-shadow:inset 0 0 0 3px var(--green)}
 .choice.no{background:#ffdede;box-shadow:inset 0 0 0 3px var(--red)}
+/* Pappadin: gemischtes Lernen mit 3 Sternen pro Wort (wie Karteikarten) */
+.papbtn{max-width:620px;width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:22px;background:linear-gradient(135deg,#c8553d,#e8873a);color:#fff;text-align:left;box-shadow:0 5px 0 #9c3b28}
+.papbtn:active{transform:translateY(3px)}
+.papbtn .e{font-size:44px;font-family:var(--emoji);line-height:1}
+.papbtn b{display:block;font-size:24px}
+.papbtn small{font-size:15px;opacity:.95}
+.papstars{font-family:var(--emoji);font-size:30px;letter-spacing:6px;line-height:1}
+.pchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:620px}
+.pchoices .choice{font-size:16px;min-height:50px;padding:10px 8px}
+.pchoices .choice.sel{background:#fff4d6;box-shadow:inset 0 0 0 3px var(--gold)}
+.plabel{width:100%;max-width:620px;font-size:14px;font-weight:700;color:var(--ink-soft);margin:2px 0 -6px}
+.conj{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:6px 8px;width:100%;max-width:620px;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 rgba(47,59,74,.08)}
+.conj .pers{font-size:13px;font-weight:600;color:var(--ink-soft)}
+.conj .stem{font-size:20px;font-weight:700;color:var(--terra-d)}
+.conj input{min-width:0;font:inherit;font-size:20px;font-weight:600;color:var(--ink);border:3px solid #e8dfd0;border-radius:12px;padding:6px 10px;background:var(--soft);user-select:text;-webkit-user-select:text}
+.conj input:focus{outline:none;border-color:var(--purple);background:#fff}
+.conj input.ok{border-color:var(--green);background:#eefaf2}
+.conj input.no{border-color:var(--red);background:#fff1f1}
+.conj .sol{font-size:15px;font-weight:700;color:#2f9a55;white-space:nowrap}
 .btn{padding:11px 16px;border-radius:14px;font-size:17px;font-weight:600;background:var(--terra);color:#fff;box-shadow:0 4px 0 var(--terra-d);white-space:nowrap}
 .btn.alt{background:#f1ebe0;color:var(--ink);box-shadow:0 4px 0 #ddd2bf}
 .btn.green{background:var(--green);box-shadow:0 4px 0 #36985a}
@@ -148,6 +167,7 @@ main{flex:1;position:relative;min-height:0}
   <main>
     <section class="screen active" id="menu">
       <div class="hero"><div class="mascot" id="mascot"></div><div class="speech" id="say">Salve! Ich bin Asinus, der Esel. Lernen wir Latein!</div></div>
+      <button class="papbtn" id="papBtn"><span class="e">🫏</span><span><b>Pappadin</b><small id="papInfo">Gemischt lernen – jedes Wort bis 3 Sterne</small></span></button>
       <div class="box rank"><b id="rankName"></b> · <span id="rankInfo"></span><div class="bar"><i id="rankBar" style="width:0"></i></div></div>
       <div class="box"><p class="label">Welche Vokabeln?</p><div class="chips" id="lessonChips"></div></div>
       <div class="modes">
@@ -178,6 +198,20 @@ main{flex:1;position:relative;min-height:0}
       <div class="btns" id="showRow"><button class="btn alt" id="showBtn">💡 Weiß ich nicht</button></div>
       <div class="feedback" id="feedback"></div>
       <div class="btns" id="nextRow" hidden><button class="btn" id="nextBtn">Weiter ➜</button></div>
+    </section>
+
+    <section class="screen" id="pap">
+      <div class="top"><span>🫏 Pappadin</span><div class="grow"></div><span id="papProg"></span></div>
+      <div class="qcard" id="pcard">
+        <div class="papstars" id="pStars"></div>
+        <div class="qtype" id="pType"></div>
+        <div class="word" id="pWord"></div>
+        <div class="forms" id="pForms"></div>
+      </div>
+      <div id="pBody" style="display:contents"></div>
+      <div class="btns" id="pAsk"><button class="btn alt" id="pShow">💡 Weiß ich nicht</button><button class="btn" id="pOk">Prüfen ✔</button></div>
+      <div class="feedback" id="pFeedback"></div>
+      <div class="btns" id="pNextRow" hidden><button class="btn" id="pNext">Weiter ➜</button></div>
     </section>
 
     <section class="screen" id="cards">
@@ -709,7 +743,7 @@ function check(w, dir, input){
 }
 
 /* ================= Startseite ================= */
-function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu') renderMenu(); }
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id)); if (id === 'menu'){ renderMenu(); papRender(); } }
 function renderMenu(){
   $('#lessonChips').innerHTML = LESSONS.map(L => `<button class="chip ${G.lessons.includes(L.id) ? 'on' : ''}" data-l="${L.id}">${L.title} · ${L.words.length}</button>`).join('');
   const s = pool().reduce((a, w) => a + starsOf(w.id), 0), max = pool().length * 3;
@@ -1037,6 +1071,144 @@ $('#nameOk').onclick = () => {
 };
 $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nameOk').click(); });
 
+/* ================= Pappadin: gemischt lernen wie mit Karteikarten =================
+   Jedes Wort hat 3 Sterne. Richtig = +1 Stern, falsch = −1 Stern. Mit 3 Sternen ist das Wort erst einmal fertig
+   und kommt nach einer Woche einmal zur Kontrolle zurück. Wörter mit wenig Sternen kommen öfter dran.
+   Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Deutsch → Latein eintippen, 3) Präsens-Endungen untereinander */
+const PAP_WEEK = 7 * 864e5;
+const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
+const papDone = w => { const q = papOf(w.id); return q.s >= 3 && Date.now() - q.t < PAP_WEEK; };
+const papList = () => pool().filter(w => !papDone(w));
+const CONJ = { // Präsens-Endungen (ohne Stamm) – Stamm = Infinitiv ohne -are/-ere
+  a:['o','as','at','amus','atis','ant'], e:['eo','es','et','emus','etis','ent'],
+  kons:['o','is','it','imus','itis','unt'], gem:['io','is','it','imus','itis','iunt'] };
+const PERS = ['1. Sg. (ich)','2. Sg. (du)','3. Sg. (er/sie/es)','1. Pl. (wir)','2. Pl. (ihr)','3. Pl. (sie)'];
+const stemOf = w => w.la.replace(/(are|ere)$/, '');
+const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3','ao'];
+let PQ = null, papLast = null;
+function papRender(){
+  const all = pool(), done = all.filter(papDone).length;
+  $('#papInfo').textContent = all.length && done === all.length ? 'Alles gelernt! 🎉 Tippe für eine neue Runde' : `${done} von ${all.length} Wörtern mit ⭐⭐⭐ · gemischt lernen`;
+}
+function startPap(){
+  if (!papList().length){
+    if (!confirm('Du hast alle Wörter mit 3 Sternen! 🎉 Nochmal von vorne anfangen?')) return;
+    pool().forEach(w => { G.pap[w.id] = { s:0, t:0 }; }); save();
+  }
+  show('pap'); papNext();
+}
+function papPick(){
+  const list = papList(); if (!list.length) return null;
+  const wt = list.map(w => (4 - Math.min(papOf(w.id).s, 3)) ** 2 + (w.id === papLast && list.length > 1 ? -100 : 0));
+  let r = Math.random() * wt.reduce((a, x) => a + Math.max(0, x), 0);
+  for (let i = 0; i < list.length; i++){ r -= Math.max(0, wt[i]); if (r <= 0) return list[i]; }
+  return list[0];
+}
+const starRow = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
+function papNext(){
+  const w = papPick();
+  if (!w){ SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 70); toast('Alle Wörter mit 3 Sternen! Optime! 🎉'); show('menu'); return; }
+  papLast = w.id;
+  const kinds = ['mc', 'type'];
+  if (CONJ[w.grp]) kinds.push('conj');
+  const kind = pick(kinds);
+  PQ = { w, kind, done:false };
+  const all = pool(), done = all.filter(papDone).length;
+  $('#papProg').textContent = `${done} / ${all.length} gelernt`;
+  $('#pStars').textContent = starRow(Math.min(papOf(w.id).s, 3));
+  $('#pcard').className = 'qcard'; $('#pFeedback').textContent = ''; $('#pNextRow').hidden = true; $('#pAsk').hidden = false; $('#pOk').hidden = false;
+  $('#pWord').classList.toggle('de', kind === 'type');
+  let body = '';
+  if (kind === 'mc'){
+    $('#pType').textContent = 'Was heißt das? Wähle die richtige Übersetzung' + (w.grp !== 'w' ? ' und die Gruppe' : '') + '.';
+    $('#pWord').textContent = w.forms; $('#pForms').innerHTML = w.note ? `<span class="tag">🔁 ${w.note}</span>` : '';
+    // richtige + 5 andere deutsche Bedeutungen, alphabetisch
+    const others = shuffle(WORDS.filter(o => o.de !== w.de)).map(o => o.de).filter((d, i, a) => a.indexOf(d) === i).slice(0, 5);
+    const opts = [w.de, ...others].sort((a, b) => a.localeCompare(b, 'de'));
+    body += `<div class="plabel">Übersetzung</div><div class="pchoices" data-q="de">${opts.map(o => `<button class="choice" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    if (w.grp !== 'w'){
+      const g = VERB_G.includes(w.grp) ? VERB_G : NOUN_G;
+      body += `<div class="plabel">${VERB_G.includes(w.grp) ? 'Konjugation' : 'Deklination'}</div><div class="pchoices" data-q="grp">${g.map(x => `<button class="choice" data-v="${x}">${GROUP[x]}</button>`).join('')}</div>`;
+    }
+    PQ.sel = {};
+  } else if (kind === 'type'){
+    $('#pType').textContent = 'Wie heißt das auf Latein?';
+    $('#pWord').textContent = w.de; $('#pForms').innerHTML = w.grp === 'w' ? '' : `<span class="tag">${w.grp === 'ao' ? 'Adjektiv' : isDekl(w.grp) ? 'Nomen' : 'Verb'}</span>`;
+    body = `<div class="answer"><input id="pInput" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="auf Latein …"></div>`;
+  } else {
+    $('#pType').textContent = 'Konjugiere im Präsens – schreib die Endungen untereinander.';
+    $('#pWord').textContent = w.la; $('#pForms').innerHTML = `<span class="tag">${GROUP[w.grp]} · ${esc(w.de)}</span>`;
+    const st = stemOf(w);
+    body = `<div class="conj">${PERS.map((pp, i) => `<span class="pers">${pp}</span><span class="stem">${esc(st)}-</span><input data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next"><span class="sol"></span>`).join('')}</div>`;
+  }
+  $('#pBody').innerHTML = body;
+  const ins = [...document.querySelectorAll('#pBody input')];
+  ins.forEach((inp, i) => inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); ins[i + 1] ? ins[i + 1].focus() : papCheck(); } }));
+  setTimeout(() => ins[0]?.focus({ preventScroll:true }), 120);
+}
+$('#pBody').addEventListener('click', e => {
+  const b = e.target.closest('.choice'); if (!b || !PQ || PQ.done) return;
+  const box = b.closest('.pchoices'); box.querySelectorAll('.choice').forEach(c => c.classList.toggle('sel', c === b));
+  PQ.sel[box.dataset.q] = b.dataset.v; SFX.tap();
+});
+function papCheck(){
+  if (!PQ || PQ.done) return;
+  const w = PQ.w; let ok = true;
+  if (PQ.kind === 'mc'){
+    if (!PQ.sel.de || (w.grp !== 'w' && !PQ.sel.grp)){ toast(w.grp !== 'w' ? 'Wähle eine Übersetzung und eine Gruppe aus ✏️' : 'Wähle eine Übersetzung aus ✏️'); return; }
+    document.querySelectorAll('#pBody .pchoices').forEach(box => {
+      const right = box.dataset.q === 'de' ? w.de : w.grp;
+      box.querySelectorAll('.choice').forEach(c => { c.classList.remove('sel'); if (c.dataset.v === right) c.classList.add('ok'); else if (c.dataset.v === PQ.sel[box.dataset.q]) c.classList.add('no'); });
+    });
+    ok = PQ.sel.de === w.de && (w.grp === 'w' || PQ.sel.grp === w.grp);
+  } else if (PQ.kind === 'type'){
+    const v = $('#pInput').value; if (!norm(v)){ $('#pInput').focus(); return; }
+    const r = check(w, 'dl', v); ok = !!r; PQ.close = r === 'close';
+    $('#pInput').disabled = true;
+  } else {
+    const ins = [...document.querySelectorAll('#pBody input')];
+    if (ins.some(i => !i.value.trim())){ ins.find(i => !i.value.trim()).focus(); toast('Füll alle sechs Zeilen aus ✏️'); return; }
+    const st = norm(stemOf(w)), end = CONJ[w.grp];
+    ins.forEach((inp, i) => {
+      let v = norm(inp.value).replace(/\s/g, ''); if (v.startsWith(st) && v.length > st.length) v = v.slice(st.length); // ganze Form „amo“ geht auch
+      const good = v === end[i];
+      inp.classList.add(good ? 'ok' : 'no'); inp.disabled = true;
+      if (!good){ ok = false; inp.nextElementSibling.textContent = stemOf(w) + end[i]; }
+    });
+  }
+  papDone2(ok);
+}
+function papDone2(ok){
+  const w = PQ.w, q = papOf(w.id), was = Math.min(q.s, 3);
+  PQ.done = true;
+  if (ok){ q.s = Math.min(3, was + 1); if (q.s === 3) q.t = Date.now(); }
+  else q.s = Math.max(0, was - 1);
+  save();
+  $('#pStars').textContent = starRow(q.s);
+  const solution = `<b>${esc(w.forms)}</b> = <b>${esc(w.de)}</b>` + (w.grp !== 'w' ? ` <span class="tag">${GROUP[w.grp]}</span>` : '');
+  if (ok){
+    $('#pcard').className = 'qcard good';
+    $('#pFeedback').innerHTML = (q.s === 3 ? 'Optime! ⭐⭐⭐ – das Wort kannst du! ' : PQ.close ? 'Fast richtig geschrieben! ' : pick(['Bene! ','Richtig! ','Super! '])) + solution;
+    SFX.ok(); const r = $('#pcard').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 20, q.s === 3 ? 50 : 20);
+  } else {
+    $('#pcard').className = 'qcard bad'; $('#pcard').classList.add('shake'); setTimeout(() => $('#pcard').classList.remove('shake'), 400);
+    $('#pFeedback').innerHTML = (was > 0 ? 'Schade, ein Stern weniger. ' : 'Nicht schlimm! ') + 'Richtig ist: ' + solution + ' 💪';
+    SFX.no();
+  }
+  $('#pAsk').hidden = true; $('#pNextRow').hidden = false; $('#pNext').focus({ preventScroll:true });
+}
+$('#pOk').onclick = papCheck;
+$('#pShow').onclick = () => {
+  if (!PQ || PQ.done) return;
+  const w = PQ.w;
+  if (PQ.kind === 'mc') document.querySelectorAll('#pBody .pchoices').forEach(box => box.querySelectorAll('.choice').forEach(c => { if (c.dataset.v === (box.dataset.q === 'de' ? w.de : w.grp)) c.classList.add('ok'); }));
+  if (PQ.kind === 'type'){ $('#pInput').value = w.la; $('#pInput').disabled = true; }
+  if (PQ.kind === 'conj') document.querySelectorAll('#pBody input').forEach((inp, i) => { inp.disabled = true; inp.nextElementSibling.textContent = stemOf(w) + CONJ[w.grp][i]; });
+  papDone2(false);
+};
+$('#pNext').onclick = papNext;
+$('#papBtn').onclick = () => { SFX.tap(); startPap(); };
+
 /* ================= Navigation ================= */
 function closeModals(){ document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); }
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = closeModals);
@@ -1046,6 +1218,7 @@ document.querySelectorAll('.mode').forEach(b => b.onclick = () => {
 });
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
+papRender();
 $('#mascot').innerHTML = petSVG('esel');
 $('#mascot').onclick = () => { SFX.hee(); toast('I-aah! 🫏 (Esel auf Latein: asinus)'); $('#mascot').classList.add('happy'); setTimeout(() => $('#mascot').classList.remove('happy'), 1200); };
 renderMenu();
