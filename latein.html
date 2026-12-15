@@ -1130,6 +1130,39 @@ let PQ = null, papLast = null;
 const discoLeft = () => Math.max(0, Object.values(G.disco || {}).reduce((a, n) => a + n, 0) - (G.discoUsed || 0));
 function discoHud(){ const n = discoLeft(); $('#discoN').textContent = n; $('#discoBtn').classList.toggle('has', n > 0); }
 let discoTimer = null;
+const PARTY_MS = 10000;
+/* Discomusik (124 BPM): Bassdrum, Klatschen, Hi-Hats, Funk-Bass, Akkord-Stabs und eine Melodie – alles im Voraus geplant */
+function discoMusic(len){
+  if (!G.sound) return () => {};
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume?.();
+    const t0 = AC.currentTime + .05, beat = 60 / 124, st = beat / 4;
+    const master = AC.createGain(); master.gain.value = .55;
+    const comp = AC.createDynamicsCompressor(); master.connect(comp).connect(AC.destination);
+    const noise = AC.createBuffer(1, AC.sampleRate * .5, AC.sampleRate), nd = noise.getChannelData(0);
+    for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+    const env = (g, t, v, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + d); };
+    const kick = t => { const o = AC.createOscillator(), g = AC.createGain(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); env(g, t, 1, .3); o.connect(g).connect(master); o.start(t); o.stop(t + .32); };
+    const hiss = (t, d, v, type, f, q = 1) => { const n = AC.createBufferSource(), fl = AC.createBiquadFilter(), g = AC.createGain(); n.buffer = noise; fl.type = type; fl.frequency.value = f; fl.Q.value = q; env(g, t, v, d); n.connect(fl).connect(g).connect(master); n.start(t); n.stop(t + d + .02); };
+    const synth = (t, f, d, v, type, cut) => { const o = AC.createOscillator(), fl = AC.createBiquadFilter(), g = AC.createGain(); o.type = type; o.frequency.value = f; fl.type = 'lowpass'; fl.frequency.setValueAtTime(cut, t); fl.frequency.exponentialRampToValueAtTime(cut / 3, t + d); env(g, t, v, d); o.connect(fl).connect(g).connect(master); o.start(t); o.stop(t + d + .02); };
+    const hz = n => 440 * Math.pow(2, (n - 69) / 12); // MIDI → Hz
+    const prog = [[45, [57,60,64]], [41, [57,60,65]], [48, [55,60,64]], [43, [55,59,62]]]; // Am – F – C – G
+    const lead = [76,0,79,0,81,79,76,0, 74,0,76,0,72,0,74,76]; // Melodie in Achteln (0 = Pause)
+    const steps = Math.floor((len - .9) / st); // Schlussakkord passt noch in die Party
+    for (let i = 0; i < steps; i++){
+      const t = t0 + i * st, s16 = i % 16, bar = Math.floor(i / 16), [root, chord] = prog[bar % 4];
+      if (s16 % 4 === 0) kick(t);
+      if (s16 === 4 || s16 === 12) hiss(t, .18, .7, 'bandpass', 1400, .8);           // Klatschen
+      if (s16 % 4 === 2) hiss(t, .12, .35, 'highpass', 7000);                        // offene Hi-Hat
+      else hiss(t, .03, .12, 'highpass', 9000);                                      // geschlossene Hi-Hat
+      if (s16 % 2 === 0) synth(t, hz(root + (s16 % 4 === 2 ? 12 : 0)), st * 1.6, .32, 'sawtooth', 900); // Oktav-Disco-Bass
+      if (s16 === 6 || s16 === 14) chord.forEach(n => synth(t, hz(n), .16, .09, 'square', 2600));        // Akkord-Stabs
+      if (bar >= 1 && s16 % 2 === 0){ const n = lead[(i / 2) % 16]; if (n) synth(t, hz(n), st * 1.8, .12, 'triangle', 5000); }
+    }
+    const end = t0 + steps * st; kick(end); hiss(end, .6, .5, 'highpass', 3000); prog[0][1].forEach(n => synth(end, hz(n + 12), .7, .08, 'sawtooth', 4000));
+    return () => { const t = AC.currentTime; master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(0, t + .4); setTimeout(() => master.disconnect(), 600); };
+  } catch { return () => {}; }
+}
 $('#discoBtn').onclick = () => {
   if (document.body.classList.contains('disco')) return;
   if (!discoLeft()){ SFX.no(); toast('Noch keine Discokugel – lerne Wörter bis ⭐⭐⭐! Alle 10 % gibt es eine 🪩'); return; }
@@ -1149,22 +1182,16 @@ $('#discoBtn').onclick = () => {
   const W = Math.min(innerWidth * .58, 260), H = W * 154 / 120;
   const spot = () => ({ x: Math.random() * (innerWidth - W), y: innerHeight / 3 + Math.random() * Math.max(0, innerHeight * 2 / 3 - H) });
   const pts = Array.from({ length: 12 }, spot);
-  esel.animate(pts.map((p, i) => ({ transform: `translate(${p.x}px,${p.y}px)` })), { duration: 20000, easing: 'ease-in-out', fill: 'forwards' });
+  esel.animate(pts.map((p, i) => ({ transform: `translate(${p.x}px,${p.y}px)` })), { duration: PARTY_MS, easing: 'ease-in-out', fill: 'forwards' });
   document.body.append(fx, ball, esel); document.body.classList.add('disco');
   toast('🪩 Party! I-aah! Alle tanzen!');
-  const mel = [523,659,784,659,880,784,659,587]; let beat = 0;
-  const music = setInterval(() => {
-    tone(beat % 2 ? 110 : 82, .12, 'square', 0, .1);
-    if (beat % 2) tone(1800, .03, 'triangle', 0, .05, 400);
-    if (beat % 4 === 0 || beat % 4 === 3) tone(mel[(beat >> 1) % mel.length], .18, 'triangle', 0, .08);
-    if (beat % 8 === 0) confetti(Math.random() * innerWidth, innerHeight / 4, 14);
-    beat++;
-  }, 250);
+  const stopMusic = discoMusic(PARTY_MS / 1000);
+  const music = setInterval(() => confetti(Math.random() * innerWidth, innerHeight / 4, 14), 1000);
   clearTimeout(discoTimer);
   discoTimer = setTimeout(() => {
-    clearInterval(music); document.body.classList.remove('disco'); fx.remove(); esel.remove();
+    clearInterval(music); stopMusic(); document.body.classList.remove('disco'); fx.remove(); esel.remove();
     ball.animate([{ transform:'translate(-50%,0)' }, { transform:'translate(-50%,-120%)' }], { duration:600 }).onfinish = () => ball.remove();
-  }, 20000);
+  }, PARTY_MS);
 };
 function papRender(){
   const all = pool(), done = all.filter(papDone).length;
