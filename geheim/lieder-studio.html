@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lieder-Studio – Geheim-App</title>
+<meta name="theme-color" content="#7b3fc4">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Geheim-App">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --night:#2a1250; --violet:#7b3fc4; --lilac:#e6d8f5; --ink:#fff;
+  --font:"Segoe UI",system-ui,sans-serif; --emoji:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--ink);min-height:100vh;user-select:none;
+  background:radial-gradient(circle at 50% 30%,#5a2a9e 0%,var(--night) 75%) fixed;animation:fadein .6s ease-out}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+
+/* Funkelnde Sterne im Hintergrund */
+.star{position:fixed;width:3px;height:3px;border-radius:50%;background:#fff;animation:blink 2.5s ease-in-out infinite;pointer-events:none;z-index:0}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:.9;box-shadow:0 0 6px 2px #e2c8ff}}
+
+#app{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:12px 12px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.back{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:#ffffff1f;color:#fff;text-decoration:none;font-size:20px;flex:none}
+.back:hover{background:#ffffff33}
+h1{margin:0;font-size:26px;text-shadow:0 0 16px #b78cff}
+h1 span{font-family:var(--emoji)}
+
+/* Bedienleiste */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#ffffff14;border-radius:18px;padding:10px 12px;margin-bottom:12px}
+.play{min-width:132px;height:52px;border-radius:16px;background:#4cbf74;font-size:19px;font-weight:700;box-shadow:0 4px 0 #2f8a50}
+.play.on{background:#ff6b6b;box-shadow:0 4px 0 #c64545}
+.play:active{transform:translateY(3px);box-shadow:none}
+.tempo{display:flex;align-items:center;gap:6px;font-family:var(--emoji);font-size:20px}
+.tempo input{width:110px;accent-color:#ffd23f}
+.insts{display:flex;gap:6px}
+.inst{width:46px;height:46px;border-radius:14px;background:#ffffff1a;font-family:var(--emoji);font-size:22px}
+.inst.on{background:#ffd23f;box-shadow:0 0 0 3px #fff6}
+.tool{height:46px;padding:0 12px;border-radius:14px;background:#ffffff1a;font-size:15px;font-weight:600}
+.tool span{font-family:var(--emoji)}
+.tool:hover,.inst:hover{background:#ffffff2e}
+.inst.on:hover{background:#ffd23f}
+.grow{flex:1}
+
+/* Das Notenraster: jede Zeile ein Ton, jede Spalte ein Schlag */
+.grid{display:grid;grid-template-columns:40px repeat(16,minmax(16px,1fr));gap:4px;background:#00000026;border-radius:18px;padding:10px;touch-action:none}
+.lab{display:grid;place-items:center;font-weight:700;font-size:16px;border-radius:10px;background:#ffffff12}
+.lab.drum{font-family:var(--emoji);font-size:19px}
+.cell{height:30px;border-radius:8px;background:#ffffff14;transition:background .1s,transform .1s}
+.cell.beat{background:#ffffff22}
+.cell.on{background:var(--c);box-shadow:0 0 10px var(--c)}
+.cell.now{outline:2px solid #fff;outline-offset:-1px}
+.cell.hit{animation:hit .25s ease-out}
+@keyframes hit{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.sep{grid-column:1 / -1;height:4px}
+.hint{text-align:center;color:var(--lilac);opacity:.85;margin:12px 0 0;font-size:16px}
+.hint span{font-family:var(--emoji)}
+
+/* Mitsing-Anzeige über dem Raster */
+.karaoke{text-align:center;background:#00000033;border-radius:18px;padding:12px 14px;margin-bottom:12px}
+.karaoke .k-prev,.karaoke .k-next{color:var(--lilac);opacity:.55;font-size:15px;min-height:1.3em}
+.karaoke .k-now{font-size:26px;font-weight:700;min-height:1.3em;margin:4px 0;text-shadow:0 0 14px #ff7eb6;transition:transform .2s}
+.karaoke .k-now.pulse{animation:hit .4s ease-out}
+
+/* Bereiche unter dem Raster */
+.panel{background:#ffffff14;border-radius:18px;padding:14px 16px;margin-top:16px}
+.panel h2{margin:0 0 4px;font-size:21px}
+.panel h2 span,.panel li .ic{font-family:var(--emoji)}
+.sub{margin:0 0 10px;color:var(--lilac);opacity:.85;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+textarea,.link{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#00000033;border:2px solid #ffffff22;border-radius:14px;padding:10px 12px;user-select:text;resize:vertical}
+textarea:focus,.link:focus{outline:none;border-color:#ffd23f}
+.link{flex:1;width:auto;min-width:180px}
+.tool.rec{background:#ff6b6b33}
+.tool.rec.on{background:#ff6b6b;animation:recblink 1s ease-in-out infinite}
+@keyframes recblink{50%{box-shadow:0 0 0 6px #ff6b6b55}}
+.info{color:var(--lilac);font-size:15px}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:16px;margin-top:10px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:#ffd23f}
+/* Ton-Zeilen: das Schild links ist der Aufnahmeknopf */
+.reclab{border:0;cursor:pointer;background:color-mix(in srgb,var(--c) 35%,transparent);font-family:var(--emoji)}
+.reclab.empty{background:#ff6b6b33;animation:invite 2s ease-in-out infinite}
+.reclab.recording{background:#ff6b6b;animation:recblink 1s ease-in-out infinite}
+@keyframes invite{50%{box-shadow:0 0 0 3px #ff6b6b66}}
+.cell.nosound:not(.on){opacity:.45}
+.rowmenu{position:fixed;z-index:20;display:grid;gap:4px;background:#3b1d6e;border-radius:14px;padding:6px;box-shadow:0 10px 30px #0008,0 0 0 2px #ffffff22;animation:fadein .15s}
+.rowmenu button{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 12px;border-radius:10px;background:#ffffff12;font-size:15px;font-weight:600;white-space:nowrap}
+.rowmenu button:hover{background:#ffffff2a}
+.rowmenu button span{font-family:var(--emoji)}
+.songbar,.strophen{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#ffffff14;border-radius:18px;padding:8px 12px;margin-bottom:12px}
+.songbar .lbl,.strophen .lbl{font-weight:700;font-size:16px}
+.songbar select,.reps select{font:inherit;font-size:16px;font-weight:600;color:var(--ink);background:#00000044;border:2px solid #ffffff33;border-radius:12px;padding:8px 10px;min-width:0}
+.songbar select{flex:1;max-width:320px}
+.songbar select option,.reps select option{background:#3b1d6e}
+.tool.small{height:40px;padding:0 10px;font-size:14px}
+.strtabs{display:flex;flex-wrap:wrap;gap:6px}
+.strtab{min-width:40px;height:40px;border-radius:12px;background:#ffffff1a;font-weight:700;font-size:16px;padding:0 10px}
+.strtab.on{background:#ffd23f;color:#3a2e5c;box-shadow:0 0 0 3px #fff6}
+.strtab.lyr::after{content:" 🎤";font-family:var(--emoji);font-size:12px}
+.reps{display:inline-flex;align-items:center;gap:4px;font-weight:700}
+.reps span{font-family:var(--emoji)}
+.karaoke .k-tag{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#ffd23f;min-height:1em}
+.dlg{position:fixed;inset:0;z-index:50;background:#14072bcc;display:grid;place-items:center;padding:20px;animation:fadein .15s}
+.dlg-card{background:#3b1d6e;border-radius:20px;padding:18px;max-width:380px;width:100%;box-shadow:0 0 0 2px #ffffff22,0 20px 50px #000a}
+.dlg-card p{margin:0 0 12px;font-size:17px;white-space:pre-line}
+.dlg-card input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#00000044;border:2px solid #ffffff33;border-radius:12px;padding:10px 12px;user-select:text}
+.dlg-card input:focus{outline:none;border-color:#ffd23f}
+.dlg-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.dlg-btns .yes{background:#4cbf74}
+.toene{margin-top:10px;background:#ffffff10;border-radius:14px;padding:8px 12px}
+.toene .info{margin:0}
+.slotchip{display:inline-flex;align-items:center;gap:4px;background:#00000033;border-radius:12px;padding:3px 4px 3px 10px;border-left:4px solid var(--c)}
+.slotchip b{font-weight:600;font-size:14px;margin-right:4px}
+.slotchip button{width:34px;height:34px;border-radius:10px;background:#ffffff1a;font-family:var(--emoji);font-size:15px}
+.mine{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.mine li{display:flex;align-items:center;gap:10px;background:#00000026;border-radius:14px;padding:6px 8px 6px 12px}
+.mine li span:first-child{font-family:var(--emoji);font-size:20px}
+.mine .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine button{width:40px;height:40px;border-radius:12px;background:#ffffff1a;font-family:var(--emoji);font-size:18px}
+#lib{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+#lib li{display:flex;align-items:center;gap:10px;background:#00000026;border-radius:14px;padding:6px 8px 6px 12px}
+#lib li.now{background:#ffd23f33;box-shadow:0 0 0 2px #ffd23f}
+#lib .ic{font-size:20px}
+#lib .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lib button{width:40px;height:40px;border-radius:12px;background:#ffffff1a;font-family:var(--emoji);font-size:18px}
+#lib button:hover{background:#ffffff33}
+#lib .empty{justify-content:center;color:var(--lilac);opacity:.7;background:none}
+#yt iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:10px;display:block}
+
+button,a,select,input,label{touch-action:manipulation}
+@media (pointer:coarse){ .grid{touch-action:pan-x pan-y} }
+
+/* ---------- Handy ---------- */
+@media (max-width:600px){
+  #app{padding:calc(8px + env(safe-area-inset-top)) 8px calc(110px + env(safe-area-inset-bottom))}
+  header{gap:8px;margin-bottom:8px} h1{font-size:21px} .back{width:42px;height:42px}
+  #outName{display:none} #outBtn{width:46px;padding:0;justify-content:center}
+  .songbar,.strophen,.bar{padding:8px;gap:6px;margin-bottom:8px;border-radius:16px}
+  .songbar .lbl,.strophen .lbl{display:none}
+  .songbar select{flex:1 1 100%;max-width:none}
+  .songbar .tool.small{flex:1}
+  .bar .grow{display:none}
+  .tempo{flex:1 1 100%;justify-content:center} .tempo input{flex:1;width:auto;max-width:260px}
+  .insts{flex:1 1 100%} .inst{flex:1;height:50px;font-size:24px}
+  #rand,#clear{flex:1;height:46px}
+  /* Großer runder Abspiel-Knopf unten rechts – immer erreichbar */
+  .play{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:30;min-width:0;width:72px;height:72px;border-radius:50%;font-size:0;box-shadow:0 8px 24px #000a,0 4px 0 #2f8a50}
+  .play.on{box-shadow:0 8px 24px #000a,0 4px 0 #c64545}
+  .play::before{content:"▶";font-size:30px;line-height:1} .play.on::before{content:"⏹"}
+  .strtab{min-width:44px;height:44px}
+  .karaoke{padding:10px} .karaoke .k-now{font-size:21px}
+  /* Raster: große Steinchen, seitlich wischen, Zeilen-Schilder bleiben links stehen */
+  .grid{grid-template-columns:46px repeat(16,40px);gap:4px;padding:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+  .cell{height:40px;border-radius:10px}
+  .lab{position:sticky;left:0;z-index:3;background:#3b1d6e;font-size:16px;box-shadow:6px 0 8px #2a1250aa}
+  .lab.drum{font-size:20px}
+  .reclab{background:color-mix(in srgb,var(--c) 35%,#3b1d6e)}
+  .reclab.empty{background:color-mix(in srgb,#ff6b6b 30%,#3b1d6e)}
+  .hint{font-size:14px} .panel{padding:12px} .panel h2{font-size:19px}
+  .rowmenu button{padding:12px 14px;font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+/* Video-Studio */
+#stage{display:block;width:100%;aspect-ratio:16/9;border-radius:14px;background:#14072b;touch-action:none;cursor:grab;box-shadow:0 6px 20px #0005}
+.vh{margin:14px 0 6px;font-size:17px} .vh small{font-weight:400;opacity:.75;font-size:13px}
+.tool.small{height:38px;font-size:14px} .bgbtn.on{background:#ffffff;color:var(--night)}
+#petGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:290px;overflow:auto;padding:4px;border-radius:12px;background:#0002}
+.petbtn{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:#ffffff14;color:inherit;font-size:12px}
+.petbtn:hover{background:#ffffff33} .petbtn img{width:52px;height:67px}
+.castrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;margin-bottom:6px;border-radius:12px;background:#ffffff14}
+.castrow img{width:38px;height:49px} .castrow b{min-width:70px}
+.castrow select{height:38px;border-radius:10px;border:0;padding:0 8px;font-size:15px;background:#fff;color:var(--night)}
+.castrow button{margin-left:auto;width:38px;height:38px;border-radius:10px;background:#ff6b6b55;color:#fff;font-size:16px}
+#vResult video{width:100%;border-radius:14px;background:#000;margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="back" href="index.html" aria-label="Zurück zur Geheim-App">⬅</a>
+    <a class="back" href="../index.html" aria-label="Zu MathPets" title="Zu MathPets">🐾</a>
+    <h1><span>🎵</span> Lieder-Studio</h1>
+    <div class="grow"></div>
+    <button class="tool" id="outBtn" title="Wo soll der Ton rauskommen?"><span>🎧</span> <span id="outName" style="font-family:var(--font)">Ton: Standard</span></button>
+  </header>
+  <div class="songbar">
+    <span class="lbl"><span style="font-family:var(--emoji)">📀</span> Lied:</span>
+    <select id="songSel" aria-label="Lied auswählen"></select>
+    <button class="tool small" id="songNew" title="Neues Lied"><span>➕</span> Neu</button>
+    <button class="tool small" id="songRen" title="Lied umbenennen"><span>✏️</span></button>
+    <button class="tool small" id="songCopy" title="Lied kopieren"><span>📋</span></button>
+    <button class="tool small" id="songDel" title="Lied löschen"><span>🗑️</span></button>
+  </div>
+  <div class="panel" id="outPanel" hidden style="margin:0 0 12px">
+    <h2><span>🎧</span> Wo soll der Ton rauskommen?</h2>
+    <p class="sub" id="outSub">Wähle deine Kopfhörer, dann hört man den Ton nur dort.</p>
+    <div id="outList" style="display:grid;gap:6px"></div>
+  </div>
+
+  <div class="bar">
+    <button class="play" id="play">▶ Abspielen</button>
+    <label class="tempo" title="Tempo">🐢<input type="range" id="tempo" min="60" max="180" value="100" aria-label="Tempo">🐇</label>
+    <div class="insts" id="insts" role="group" aria-label="Instrument">
+      <button class="inst" data-i="klavier" title="Klavier">🎹</button>
+      <button class="inst" data-i="glocke" title="Glöckchen">🔔</button>
+      <button class="inst" data-i="spiel" title="Videospiel">👾</button>
+      <button class="inst" data-i="floete" title="Flöte">🪈</button>
+    </div>
+    <div class="grow"></div>
+    <button class="tool" id="rand"><span>🎲</span> Zufall</button>
+    <button class="tool" id="clear" title="Alle Steinchen dieser Strophe wegmachen"><span>🧹</span> Leeren</button>
+  </div>
+
+  <div class="strophen" id="strophenBar">
+    <span class="lbl">Strophen:</span>
+    <div id="strTabs" class="strtabs"></div>
+    <button class="tool small" id="strAdd" title="Neue leere Strophe"><span>➕</span></button>
+    <button class="tool small" id="strCopy" title="Diese Strophe kopieren"><span>📋</span></button>
+    <button class="tool small" id="strDel" title="Diese Strophe löschen"><span>🗑️</span></button>
+    <label class="reps" title="Wie oft diese Strophe hintereinander läuft"><span>🔁</span>
+      <select id="strReps"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select>×</label>
+    <label class="chk" style="margin:0"><input type="checkbox" id="onlyThis"> nur diese Strophe</label>
+  </div>
+
+  <div class="karaoke" id="karaoke" hidden>
+    <div class="k-tag" id="kTag"></div>
+    <div class="k-prev" id="kPrev"></div>
+    <div class="k-now" id="kNow"></div>
+    <div class="k-next" id="kNext"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="toene">
+    <p class="info" id="toeneInfo"><span style="font-family:var(--emoji)">🎤</span> <b>Deine Töne:</b> Tippe unten links im Raster auf <span style="font-family:var(--emoji)">🔴</span>, sag etwas (oder klatsch, pfeif, bell …) und tippe nochmal. Dann kannst du die Steinchen in dieser Zeile anklicken!</p>
+    <div id="toeneTools" class="row"></div>
+  </div>
+  <p class="hint">Tippe auf die Kästchen, um Töne zu setzen <span>🎶</span> Am Handy schiebst du das Raster mit dem Finger zur Seite, am Computer kannst du mit der Maus auch drüberwischen. Dein Lied wird automatisch gespeichert.</p>
+
+  <section class="panel" id="videoPanel">
+    <h2><span>🎬</span> Video-Studio</h2>
+    <p class="sub">Hol Tiere aus MathPets auf die Bühne, such dir für jedes Tier einen Tanz aus und nimm ein Video zu deinem Lied auf. Auf der Bühne kannst du die Tiere mit dem Finger verschieben.</p>
+    <canvas id="stage" width="960" height="540"></canvas>
+    <div class="row">
+      <button class="tool" id="vPlay">▶ Vorschau</button>
+      <button class="tool rec" id="vRec"><span>🔴</span> Video aufnehmen</button>
+      <span class="info" id="vInfo">Das Video zeigt dein Lied einmal ganz durch.</span>
+    </div>
+    <div class="row" id="bgRow"><b style="margin-right:4px">Hintergrund:</b></div>
+    <h3 class="vh">Auf der Bühne <small>(Tanz &amp; Größe für jedes Tier)</small></h3>
+    <div id="castList"></div>
+    <h3 class="vh">Tiere aus MathPets <small>(antippen = auf die Bühne)</small></h3>
+    <div id="petGrid"></div>
+    <div id="vResult" hidden>
+      <h3 class="vh">Dein Video 🎉</h3>
+      <video controls playsinline></video>
+      <div class="row"><a class="tool" id="vDown" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:inherit"><span>💾</span> Video herunterladen</a></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>🎤</span> Mitsingen – <span id="lyrTitle" style="font-family:var(--font)">Text</span></h2>
+    <p class="sub">Schreib den Text für diese Strophe – eine Zeile pro Durchgang. Die Strophe läuft so oft, wie sie Zeilen hat. Beim Abspielen leuchtet oben die Zeile, die gerade dran ist.</p>
+    <textarea id="lyrics" rows="4" placeholder="Mein geheimes Lied, das kennt keiner …&#10;nur ich und mein Smiley …"></textarea>
+    <div class="row">
+      <button class="tool rec" id="rec"><span>🔴</span> Aufnehmen</button>
+      <span class="info" id="recInfo">Nimmt dein Lied und deine Stimme zusammen auf.</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2><span>💿</span> Musik-Sammlung</h2>
+    <p class="sub">Füge Lieder hinzu – als Datei (z.&nbsp;B. MP3) oder als Link (YouTube oder ein Link zu einer Audio-Datei). Sie bleiben gespeichert, auch wenn du die App zumachst.</p>
+    <div class="row">
+      <label class="tool" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><span>📁</span> Datei wählen<input type="file" id="file" accept="audio/*" multiple hidden></label>
+    </div>
+    <div class="row">
+      <input class="link" id="link" type="url" placeholder="Link hier einfügen …">
+      <button class="tool" id="addLink"><span>➕</span> Hinzufügen</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="loop"> <span style="font-family:var(--emoji)">🔁</span> Dauerschleife (Lied läuft immer wieder)</label>
+    <ul id="lib"></ul>
+    <div id="yt"></div>
+  </section>
+</div>
+
+<script src="pets.js"></script>
+<script>
+/* ---------- Töne und Schlagzeug ---------- */
+const STEPS = 16;
+const NOTES = [ // oben hoch, unten tief (C-Dur, deutsche Namen)
+  {n:'C', f:523.25, c:'#ff5d8f'}, {n:'H', f:493.88, c:'#ff8c42'}, {n:'A', f:440.00, c:'#ffc93c'}, {n:'G', f:392.00, c:'#6bd968'},
+  {n:'F', f:349.23, c:'#3cc9c0'}, {n:'E', f:329.63, c:'#4d9bff'}, {n:'D', f:293.66, c:'#8a6dff'}, {n:'C', f:261.63, c:'#c56dff'},
+];
+const DRUMS = [ {n:'🥁', id:'kick', c:'#ffffff'}, {n:'👏', id:'clap', c:'#ffd6f0'}, {n:'✨', id:'hat', c:'#fff6b0'}, {n:'🥏', id:'becken', c:'#ffe08a'} ];
+const REC = [ {c:'#ff9de2'}, {c:'#8ef0ff'}, {c:'#b6ff8a'}, {c:'#ffd27a'}, {c:'#c9a3ff'}, {c:'#7affc8'} ]; // Zeilen für deine eigenen Töne
+const ROWS = NOTES.length + DRUMS.length + REC.length;
+// Ältere Lieder hatten noch keine Ton-Zeilen: leere Zeilen anhängen
+const fitGrid = s => {
+  const g = s?.grid; if (!Array.isArray(g)) return false;
+  // Ältere Lieder hatten 3 Schlagzeug-Zeilen (11 Zeilen) bzw. dazu 3 Ton-Zeilen (14): Platz für 🪘 nach ✨ einschieben
+  if (g.length === 11 || g.length === 14) g.splice(11, 0, Array(STEPS).fill(false));
+  if (g.length < NOTES.length + DRUMS.length || g.length > ROWS) return false;
+  while (g.length < ROWS) g.push(Array(STEPS).fill(false)); // fehlende Ton-Zeilen leer anhängen
+  return true;
+};
+
+/* ---------- Spielstand: mehrere Lieder, jedes mit Strophen (wird im Browser gespeichert) ---------- */
+const KEY = 'geheimapp-lied', LIB_KEY = 'geheimapp-lieder';
+const emptyGrid = () => Array.from({length: ROWS}, () => Array(STEPS).fill(false));
+const newStrophe = () => ({ grid: emptyGrid(), lyrics: '', reps: 1 });
+const newSong = name => ({ name, bpm: 100, inst: 'klavier', strophen: [newStrophe()] });
+// Ein altes Einzel-Lied ({grid, bpm, inst, lyrics}) wird zu einem Lied mit einer Strophe
+const fromOld = (s, name) => ({ name, bpm: s.bpm || 100, inst: s.inst || 'klavier', strophen: [{ grid: s.grid, lyrics: s.lyrics || '', reps: 1 }] });
+function fixSong(sg){
+  if (!Array.isArray(sg.strophen) || !sg.strophen.length) sg.strophen = [newStrophe()];
+  sg.strophen = sg.strophen.filter(st => fitGrid(st));
+  if (!sg.strophen.length) sg.strophen = [newStrophe()];
+  sg.strophen.forEach(st => { if (typeof st.lyrics !== 'string') st.lyrics = ''; st.reps = Math.min(8, Math.max(1, +st.reps || 1)); });
+  if (!['klavier','glocke','spiel','floete'].includes(sg.inst)) sg.inst = 'klavier';
+  sg.bpm = Math.min(180, Math.max(60, +sg.bpm || 100));
+  if (!sg.name) sg.name = 'Mein Lied';
+  return sg;
+}
+let lib = null;
+try { lib = JSON.parse(localStorage.getItem(LIB_KEY)); } catch {}
+if (!lib || !Array.isArray(lib.songs) || !lib.songs.length){
+  lib = { cur: 0, songs: [] };
+  try { const old = JSON.parse(localStorage.getItem(KEY)); if (fitGrid(old)) lib.songs.push(fromOld(old, 'Mein erstes Lied')); } catch {}
+  if (!lib.songs.length) lib.songs.push(newSong('Mein erstes Lied'));
+}
+lib.songs.forEach(fixSong);
+// Ein Lied kann auch über die Adresse mitkommen (#lied=…), z. B. um es in einem anderen Browser zu öffnen
+try {
+  const m = location.hash.match(/^#lied=(.+)$/);
+  if (m){
+    const s = JSON.parse(decodeURIComponent(m[1]));
+    const sg = s?.strophen ? s : fitGrid(s) ? fromOld(s, 'Mitgebrachtes Lied') : null;
+    if (sg){ lib.songs.push(fixSong(sg)); lib.cur = lib.songs.length - 1; }
+    history.replaceState(null, '', location.pathname);
+  }
+} catch {}
+lib.cur = Math.min(lib.songs.length - 1, Math.max(0, +lib.cur || 0));
+let song = lib.songs[lib.cur];
+let view = 0; // welche Strophe gerade bearbeitet wird
+const S = () => song.strophen[view];
+const save = () => { try { localStorage.setItem(LIB_KEY, JSON.stringify(lib)); } catch {} };
+save();
+
+/* ---------- Raster aufbauen ---------- */
+const gridEl = document.getElementById('grid');
+const cells = [], recLabels = []; // cells[row][step]
+for (let r = 0; r < ROWS; r++){
+  if (r === NOTES.length || r === NOTES.length + DRUMS.length) { const sep = document.createElement('div'); sep.className = 'sep'; gridEl.appendChild(sep); }
+  const isRec = r >= NOTES.length + DRUMS.length, isDrum = !isRec && r >= NOTES.length;
+  const info = isRec ? REC[r - NOTES.length - DRUMS.length] : isDrum ? DRUMS[r - NOTES.length] : NOTES[r];
+  const lab = document.createElement(isRec ? 'button' : 'div');
+  lab.className = 'lab' + (isDrum || isRec ? ' drum' : '') + (isRec ? ' reclab' : ''); lab.textContent = info.n || '';
+  if (isRec){ lab.style.setProperty('--c', info.c); recLabels.push(lab); }
+  else if (!isDrum) lab.style.color = info.c;
+  gridEl.appendChild(lab);
+  cells[r] = [];
+  for (let s = 0; s < STEPS; s++){
+    const c = document.createElement('div');
+    c.className = 'cell' + (Math.floor(s / 4) % 2 === 0 ? ' beat' : '');
+    c.style.setProperty('--c', info.c);
+    c.dataset.r = r; c.dataset.s = s;
+    gridEl.appendChild(c); cells[r][s] = c;
+  }
+}
+function paint(){ for (let r = 0; r < ROWS; r++) for (let s = 0; s < STEPS; s++) cells[r][s].classList.toggle('on', S().grid[r][s]); }
+
+/* ---------- Tippen und Wischen zum Malen ---------- */
+let painting = null, lastCell = null;
+function setCell(el){
+  if (!el || !el.classList.contains('cell') || el === lastCell) return;
+  lastCell = el;
+  const r = +el.dataset.r, s = +el.dataset.s;
+  if (S().grid[r][s] === painting) return;
+  S().grid[r][s] = painting; el.classList.toggle('on', painting);
+  if (painting){ audio(); sound(r, ctx.currentTime); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+}
+// Mit der Maus: drücken und drüberwischen malt. Mit dem Finger: antippen setzt ein Steinchen, wischen schiebt das Raster.
+let lastPointer = 'mouse';
+gridEl.addEventListener('pointerdown', e => {
+  lastPointer = e.pointerType;
+  if (e.pointerType === 'touch') return; // Finger: erst beim Loslassen ohne Wischen (siehe click)
+  const el = e.target.closest('.cell'); if (!el) return;
+  painting = !S().grid[+el.dataset.r][+el.dataset.s]; lastCell = null; setCell(el);
+});
+gridEl.addEventListener('click', e => {
+  if (lastPointer !== 'touch') return;
+  const el = e.target.closest('.cell'); if (!el) return;
+  painting = !S().grid[+el.dataset.r][+el.dataset.s]; lastCell = null; setCell(el); painting = null; save();
+});
+window.addEventListener('pointermove', e => { if (painting !== null && e.pointerType !== 'touch') setCell(document.elementFromPoint(e.clientX, e.clientY)); });
+const endPaint = () => { if (painting !== null){ painting = null; save(); } };
+window.addEventListener('pointerup', endPaint); window.addEventListener('pointercancel', endPaint);
+
+/* ---------- Klang (Web Audio) ---------- */
+let ctx, master, comp, noise;
+function audio(){
+  if (!ctx){
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    comp = ctx.createDynamicsCompressor(); master = ctx.createGain(); master.gain.value = .55;
+    master.connect(comp); comp.connect(ctx.destination);
+    noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+}
+function env(g, t, peak, attack, len){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak, t + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+}
+function tone(f, t, type, peak, attack, len){
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(master);
+  env(g, t, peak, attack, len); o.start(t); o.stop(t + len + .05);
+}
+function note(f, t){
+  switch (song.inst){
+    case 'glocke': tone(f * 2, t, 'sine', .35, .005, 1.4); tone(f * 4.01, t, 'sine', .08, .005, .6); break;
+    case 'spiel':  tone(f, t, 'square', .14, .005, .22); break;
+    case 'floete': tone(f, t, 'sine', .4, .06, .45); tone(f * 2, t, 'sine', .05, .08, .35); break;
+    default:       tone(f, t, 'triangle', .5, .008, .6); tone(f * 2, t, 'sine', .07, .005, .25); // Klavier
+  }
+}
+// Schlagzeug läuft über einen eigenen Weg mit etwas Raumhall – klingt dann mehr nach echtem Raum, weniger nach Computer
+let drumBus = null;
+function drumOut(){
+  if (drumBus) return drumBus;
+  drumBus = ctx.createGain(); drumBus.connect(master);
+  const verb = ctx.createConvolver(), wet = ctx.createGain(); wet.gain.value = .22;
+  const len = Math.floor(ctx.sampleRate * .9), ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+  verb.buffer = ir; drumBus.connect(verb); verb.connect(wet); wet.connect(master);
+  return drumBus;
+}
+function noiseHit(t, filterType, freq, peak, len, q = 1, attack = .001){
+  const src = ctx.createBufferSource(), flt = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = noise; src.loop = true; src.playbackRate.value = .9 + Math.random() * .2; // jedes Mal ein bisschen anders, wie echt
+  flt.type = filterType; flt.frequency.value = freq; flt.Q.value = q;
+  src.connect(flt); flt.connect(g); g.connect(drumOut());
+  env(g, t, peak, attack, len); src.start(t, Math.random() * .5); src.stop(t + len + .05);
+}
+function body(t, f0, f1, sweep, peak, len, type = 'sine'){ // Fell-Ton einer Trommel
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.connect(g); g.connect(drumOut());
+  o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + sweep);
+  env(g, t, peak, .002, len); o.start(t); o.stop(t + len + .05);
+}
+// Becken wie ein echter Metallteller: viele unharmonische Obertöne, die unterschiedlich lange nachklingen,
+// dazu ein kurzer Anschlag und ein leises Rauschen. Wird einmal berechnet und dann abgespielt.
+let cymbalBuf = null;
+function cymbal(){
+  if (cymbalBuf) return cymbalBuf;
+  const sr = ctx.sampleRate, len = Math.floor(sr * 2.4), b = ctx.createBuffer(2, len, sr);
+  const L = b.getChannelData(0), R = b.getChannelData(1);
+  for (let k = 0; k < 90; k++){
+    const f = 260 * Math.pow(30, Math.pow(Math.random(), 1.1)); // 260 Hz … 8 kHz: größerer, dunklerer Teller
+    const amp = (.5 + Math.random() * .5) / Math.pow(f / 260, .45);
+    const dec = (f < 1800 ? 1.4 + Math.random() * 1.6 : .5 + Math.random() * 1.1) * sr; // tiefe klingen länger
+    const pan = Math.random(), w = 2 * Math.PI * f / sr, ph = Math.random() * 6.283;
+    const kd = Math.exp(-1 / dec);
+    let c = Math.cos(ph), sn = Math.sin(ph), e = amp;
+    const cw = Math.cos(w), sw = Math.sin(w);
+    const n = Math.min(len, Math.floor(dec * 7));
+    for (let i = 0; i < n; i++){
+      const val = sn * e; L[i] += val * (1 - pan); R[i] += val * pan;
+      const c2 = c * cw - sn * sw; sn = sn * cw + c * sw; c = c2; e *= kd;
+    }
+  }
+  // Anschlag („Tsch“) und leises Schimmer-Rauschen
+  let prev = 0;
+  for (let i = 0; i < len; i++){
+    const wn = Math.random() * 2 - 1, hpN = wn - prev; prev = wn; // einfacher Hochpass
+    const tt = i / sr, a = .9 * Math.exp(-tt / .018) + .12 * Math.exp(-tt / .9);
+    L[i] += hpN * a * .5; R[i] += hpN * a * .5;
+  }
+  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  const fade = Math.floor(sr * .2);
+  for (let i = 0; i < len; i++){
+    const g = (.9 / peak) * Math.min(1, i / (sr * .0008)) * (i > len - fade ? (len - i) / fade : 1);
+    L[i] *= g; R[i] *= g;
+  }
+  return cymbalBuf = b;
+}
+function drum(id, t){
+  const v = .9 + Math.random() * .2; // leichte Unterschiede in der Lautstärke, wie bei echtem Spielen
+  if (id === 'kick'){ // große Trommel: dumpfer Schlag + Klopfen vom Schlägel
+    body(t, 110, 48, .06, .95 * v, .32);
+    noiseHit(t, 'lowpass', 1800, .35 * v, .02);
+    noiseHit(t, 'lowpass', 300, .25 * v, .09);
+  } else if (id === 'clap'){ // Klatschen: mehrere Hände kurz hintereinander + kleiner Nachhall
+    [0, .009, .019, .031].forEach((d, k) => noiseHit(t + d, 'bandpass', 1100 + k * 120, (k === 3 ? .55 : .35) * v, k === 3 ? .16 : .02, 1.4));
+  } else if (id === 'becken'){ // Becken: vorher berechneter Metallteller (siehe makeCymbal)
+    const src = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
+    src.buffer = cymbal(); src.playbackRate.value = .86 + Math.random() * .06; // etwas langsamer = tiefer
+    hp.type = 'highpass'; hp.frequency.value = 160;
+    src.connect(hp); hp.connect(g); g.connect(drumOut()); g.gain.value = .5 * v;
+    src.start(t);
+  } else { // Zisch (geschlossene Hi-Hat): kurz, hell, aber nicht pfeifend
+    noiseHit(t, 'bandpass', 9500, .3 * v, .045, .9);
+    noiseHit(t, 'highpass', 6500, .12 * v, .03);
+  }
+}
+function sound(r, t){
+  if (r < NOTES.length) note(NOTES[r].f, t);
+  else if (r < NOTES.length + DRUMS.length) drum(DRUMS[r - NOTES.length].id, t);
+  else playSlot(r - NOTES.length - DRUMS.length, t); // deine aufgenommenen Töne
+}
+
+/* ---------- Abspielen (genaues Timing mit Vorausplanung) – Strophe für Strophe ---------- */
+// Eine Strophe läuft so oft, wie sie Textzeilen hat – mindestens so oft wie bei 🔁 eingestellt
+const passesOf = st => Math.max(st.reps || 1, lyricLinesOf(st).length);
+let playing = false, step = 0, nextTime = 0, timer = null, shown = -1;
+let pStr = 0, pPass = 0; // welche Strophe und welcher Durchgang gerade geplant werden
+const stepLen = () => 60 / song.bpm / 4; // Sechzehntel
+function showStep(s, si, pass){
+  if (shown >= 0) for (let r = 0; r < ROWS; r++) cells[r][shown].classList.remove('now');
+  shown = s; if (s < 0) return;
+  if (s % 4 === 0 && gridEl.scrollWidth > gridEl.clientWidth + 4){ // Handy: Raster mitscrollen
+    const gr = gridEl.getBoundingClientRect(), cr = cells[0][s].getBoundingClientRect();
+    if (cr.left < gr.left + 50 || cr.right + cr.width * 3 > gr.right) gridEl.scrollTo({ left: gridEl.scrollLeft + cr.left - gr.left - 52, behavior: 'smooth' });
+  }
+  if (s === 0){ // neuer Durchgang: richtige Strophe zeigen, Textzeile weiter
+    if (si !== view && song.strophen[si]){ view = si; renderStrophen(); }
+    showLyric(si, pass);
+  }
+  const g = song.strophen[si]?.grid || S().grid;
+  for (let r = 0; r < ROWS; r++){
+    const c = cells[r][s]; c.classList.add('now');
+    if (g[r][s]){ c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); }
+  }
+}
+function tick(){
+  while (nextTime < ctx.currentTime + .12){
+    if (step === 0 && !onlyThis.checked) pStr = Math.min(pStr, song.strophen.length - 1);
+    const st = onlyThis.checked ? S() : song.strophen[pStr];
+    const s = step, t = nextTime, si = onlyThis.checked ? view : pStr, pass = pPass;
+    const hits = []; for (let r = 0; r < ROWS; r++) if (st.grid[r][s]){ sound(r, t); hits.push(r); }
+    videoEvent(t, s, hits); // für die tanzenden Tiere im Video-Studio
+    setTimeout(() => { if (playing) showStep(s, si, pass); }, Math.max(0, (t - ctx.currentTime) * 1000));
+    nextTime += stepLen(); step = (step + 1) % STEPS;
+    if (step === 0){ // Durchgang fertig
+      pPass++;
+      if (pPass >= passesOf(st)){ pPass = 0; if (!onlyThis.checked) pStr = (pStr + 1) % song.strophen.length; }
+    }
+  }
+}
+const playBtn = document.getElementById('play');
+function start(){
+  audio(); playing = true; step = 0; pPass = 0; pStr = onlyThis.checked ? view : 0;
+  nextTime = ctx.currentTime + .05; tick(); timer = setInterval(tick, 25);
+  playBtn.textContent = '⏹ Stopp'; playBtn.classList.add('on');
+}
+function stop(){ playing = false; clearInterval(timer); showStep(-1); showLyric(); playBtn.textContent = '▶ Abspielen'; playBtn.classList.remove('on'); }
+playBtn.addEventListener('click', () => playing ? stop() : start());
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName)){ e.preventDefault(); playing ? stop() : start(); } });
+
+/* ---------- Tempo, Instrument, Zufall, Löschen ---------- */
+const tempo = document.getElementById('tempo');
+tempo.value = song.bpm;
+tempo.addEventListener('input', () => { song.bpm = +tempo.value; save(); });
+
+function showInst(){ document.querySelectorAll('.inst[data-i]').forEach(b => b.classList.toggle('on', b.dataset.i === song.inst)); }
+document.getElementById('insts').addEventListener('click', e => {
+  const b = e.target.closest('.inst[data-i]'); if (!b) return;
+  song.inst = b.dataset.i; showInst(); save();
+  audio(); note(NOTES[5].f, ctx.currentTime); // kurz vorspielen
+});
+
+document.getElementById('rand').addEventListener('click', () => {
+  const g = S().grid.map(row => row.map(() => false));
+  let r = 3 + Math.floor(Math.random() * 3); // Melodie wandert in kleinen Schritten
+  for (let s = 0; s < STEPS; s++){
+    if (Math.random() < .7){ g[r][s] = true; }
+    r = Math.min(NOTES.length - 1, Math.max(0, r + Math.floor(Math.random() * 5) - 2));
+  }
+  const k = NOTES.length;
+  [0, 8, 10].forEach(s => g[k][s] = true);          // Bumm
+  [4, 12].forEach(s => g[k + 1][s] = true);         // Klatsch
+  if (Math.random() < .6) [14, 15].forEach(s => g[k + 3][s] = true); // Trommelwirbel am Ende
+  for (let s = 0; s < STEPS; s += 2) g[k + 2][s] = Math.random() < .8; // Zisch
+  S().grid = g; paint(); save();
+});
+document.getElementById('clear').addEventListener('click', () => {
+  S().grid = S().grid.map(row => row.map(() => false)); paint(); save();
+});
+
+/* ---------- Mitsingen: eigener Text pro Strophe, eine Zeile pro Durchgang ---------- */
+const lyricsEl = document.getElementById('lyrics'), karaoke = document.getElementById('karaoke');
+const kTag = document.getElementById('kTag'), kPrev = document.getElementById('kPrev'), kNow = document.getElementById('kNow'), kNext = document.getElementById('kNext');
+const lyricLinesOf = st => (st?.lyrics || '').split('\n').map(l => l.trim()).filter(Boolean);
+function showLyric(si = -1, pass = 0){
+  const any = song.strophen.some(st => lyricLinesOf(st).length);
+  karaoke.hidden = !any;
+  if (!any) return;
+  if (si < 0){ // nicht am Spielen: Vorschau der angezeigten Strophe
+    const L = lyricLinesOf(S());
+    kTag.textContent = song.strophen.length > 1 ? `Strophe ${view + 1}` : '';
+    kPrev.textContent = ''; kNow.textContent = L.length ? '🎤 ' + L[0] : '🎵'; kNext.textContent = L[1] || '';
+    return;
+  }
+  const L = lyricLinesOf(song.strophen[si]);
+  const nextSt = song.strophen[(si + 1) % song.strophen.length];
+  kTag.textContent = song.strophen.length > 1 ? `Strophe ${si + 1}` : '';
+  kPrev.textContent = L[pass - 1] || '';
+  kNow.textContent = L[pass] || '🎵';
+  kNext.textContent = L[pass + 1] || (song.strophen.length > 1 && !onlyThis.checked ? (lyricLinesOf(nextSt)[0] || '') : (L[0] || ''));
+  kNow.classList.remove('pulse'); void kNow.offsetWidth; kNow.classList.add('pulse');
+}
+lyricsEl.addEventListener('input', () => { S().lyrics = lyricsEl.value; save(); if (!playing) showLyric(); });
+
+/* ---------- Aufnehmen: Lied + Stimme zusammen ---------- */
+const recBtn = document.getElementById('rec'), recInfo = document.getElementById('recInfo');
+let recorder = null, micStream = null, recDest = null, micNode = null, recStartAt = 0, recTimer = null;
+async function startRec(){
+  audio();
+  try { micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { recInfo.textContent = '😕 Das Mikrofon ist nicht erlaubt. Erlaube es oben in der Adressleiste und versuch es nochmal.'; return; }
+  recDest = ctx.createMediaStreamDestination();
+  comp.connect(recDest); // alles, was du hörst (Raster + Lieder-Dateien) …
+  micNode = ctx.createMediaStreamSource(micStream); micNode.connect(recDest); // … plus deine Stimme (nicht auf die Kopfhörer, sonst hallt es)
+  const chunks = [];
+  recorder = new MediaRecorder(recDest.stream);
+  recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  recorder.onstop = async () => {
+    comp.disconnect(recDest); micNode.disconnect(); micStream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+    const name = '🎤 Meine Aufnahme ' + new Date().toLocaleString('de-DE', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    await dbAdd({ type: 'aufnahme', name, blob });
+    recInfo.textContent = '✅ Gespeichert! Du findest sie unten bei der „Musik-Sammlung“.';
+    renderLib();
+  };
+  recorder.start();
+  recBtn.classList.add('on'); recBtn.innerHTML = '<span>⏹</span> Aufnahme stoppen';
+  recStartAt = Date.now();
+  recTimer = setInterval(() => { const s = Math.floor((Date.now() - recStartAt) / 1000); recInfo.textContent = `🔴 Aufnahme läuft … ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} – sing los!`; }, 250);
+  if (!playing) start();
+}
+function stopRec(){
+  clearInterval(recTimer); recBtn.classList.remove('on'); recBtn.innerHTML = '<span>🔴</span> Aufnehmen';
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  recorder = null; if (playing) stop();
+}
+recBtn.addEventListener('click', () => recorder ? stopRec() : startRec());
+
+/* ---------- Meine Lieder: dauerhaft im Browser gespeichert (IndexedDB) ---------- */
+const DB = new Promise((res, rej) => {
+  const r = indexedDB.open('geheimapp', 3);
+  r.onupgradeneeded = () => {
+    const db = r.result;
+    if (!db.objectStoreNames.contains('toene')) db.createObjectStore('toene', { keyPath: 'slot' });
+    if (!db.objectStoreNames.contains('lieder')) db.createObjectStore('lieder', { keyPath: 'id', autoIncrement: true });
+    if (!db.objectStoreNames.contains('instrumente')) db.createObjectStore('instrumente', { keyPath: 'id', autoIncrement: true });
+  };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const store = async (mode, name = 'lieder') => (await DB).transaction(name, mode).objectStore(name);
+const req = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const dbAll = async () => req((await store('readonly')).getAll());
+const dbAdd = async item => req((await store('readwrite')).add({ ...item, added: Date.now() }));
+const dbDel = async id => req((await store('readwrite')).delete(id));
+
+const libEl = document.getElementById('lib'), ytBox = document.getElementById('yt'), loopBox = document.getElementById('loop');
+const ICON = { datei: '📁', link: '🔗', youtube: '📺', aufnahme: '🎤' };
+const ytId = url => (url.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+
+// Dateien und Aufnahmen laufen durch den Klang-Mixer (dann sind sie auch in Aufnahmen drin); Links spielen direkt
+const filePlayer = new Audio(), linkPlayer = new Audio();
+let fileNode = null, fileUrl = null, current = null;
+function stopLib(){
+  filePlayer.pause(); linkPlayer.pause(); ytBox.innerHTML = '';
+  if (fileUrl){ URL.revokeObjectURL(fileUrl); fileUrl = null; }
+  current = null;
+}
+function playItem(it){
+  stopLib(); current = it.id;
+  const loop = loopBox.checked;
+  if (it.type === 'youtube'){
+    const id = ytId(it.url);
+    ytBox.innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1${loop ? `&loop=1&playlist=${id}` : ''}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="${it.name.replace(/"/g, '&quot;')}"></iframe>
+      <p class="info" style="margin:6px 0 0">Geht nicht? Manche Videos erlauben das Abspielen nur direkt auf YouTube: <a href="${it.url.replace(/"/g, '&quot;')}" target="_blank" rel="noopener" style="color:#ffd23f">auf YouTube öffnen</a></p>`;
+  } else if (it.blob){
+    audio();
+    if (!fileNode){ fileNode = ctx.createMediaElementSource(filePlayer); fileNode.connect(master); }
+    fileUrl = URL.createObjectURL(it.blob); filePlayer.src = fileUrl; filePlayer.loop = loop;
+    filePlayer.play().catch(() => {});
+  } else {
+    linkPlayer.src = it.url; linkPlayer.loop = loop;
+    linkPlayer.play().catch(() => { tell('Dieser Link lässt sich leider nicht abspielen. 😕 Es muss ein YouTube-Link sein oder ein Link direkt zu einer Audio-Datei (z. B. …/lied.mp3).'); current = null; renderLib(); });
+  }
+  renderLib();
+}
+[filePlayer, linkPlayer].forEach(p => p.addEventListener('ended', () => { current = null; renderLib(); }));
+loopBox.addEventListener('change', () => {
+  filePlayer.loop = linkPlayer.loop = loopBox.checked;
+  localStorage.setItem('geheimapp-loop2', loopBox.checked ? '1' : '0');
+});
+loopBox.checked = localStorage.getItem('geheimapp-loop2') === '1'; // Dauerschleife ist normalerweise aus
+
+async function renderLib(){
+  const items = (await dbAll()).sort((a, b) => b.added - a.added);
+  libEl.innerHTML = '';
+  if (!items.length){ libEl.innerHTML = '<li class="empty">Noch keine Lieder – füge oben eins hinzu! 🎶</li>'; return; }
+  for (const it of items){
+    const li = document.createElement('li'); if (it.id === current) li.className = 'now';
+    li.innerHTML = `<span class="ic">${ICON[it.type] || '🎵'}</span><span class="nm"></span>
+      <button class="pl" title="${it.id === current ? 'Anhalten' : 'Abspielen'}">${it.id === current ? '⏸' : '▶'}</button>
+      ${it.blob ? '<button class="mk" title="Als Ton-Steinchen ins Raster">🎹</button>' : ''}
+      <button class="del" title="Löschen">🗑️</button>`;
+    li.querySelector('.nm').textContent = it.name;
+    li.querySelector('.mk')?.addEventListener('click', () => instFromSong(it));
+    li.querySelector('.pl').addEventListener('click', () => { if (it.id === current){ stopLib(); renderLib(); } else playItem(it); });
+    li.querySelector('.del').addEventListener('click', async () => {
+      if (!await askYes(`„${it.name}“ wirklich löschen?`)) return;
+      if (it.id === current) stopLib();
+      await dbDel(it.id); renderLib();
+    });
+    libEl.appendChild(li);
+  }
+}
+
+document.getElementById('file').addEventListener('change', async e => {
+  for (const f of e.target.files) await dbAdd({ type: 'datei', name: f.name.replace(/\.[^.]+$/, ''), blob: f });
+  e.target.value = ''; renderLib();
+});
+const linkEl = document.getElementById('link');
+async function addLink(){
+  const url = linkEl.value.trim(); if (!url) return;
+  if (!/^https?:\/\//i.test(url)){ tell('Das sieht nicht wie ein Link aus. Er muss mit http:// oder https:// anfangen.'); return; }
+  const isYt = !!ytId(url);
+  let guess = isYt ? 'YouTube-Lied' : decodeURIComponent(url.split(/[?#]/)[0].split('/').pop() || 'Lied').replace(/\.[^.]+$/, '');
+  if (isYt){ // Titel bei YouTube nachschlagen, falls möglich
+    try { const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent(url)); if (r.ok) guess = (await r.json()).title || guess; } catch {}
+  }
+  const name = await askText('Wie soll das Lied heißen?', guess); if (name === null) return;
+  await dbAdd({ type: isYt ? 'youtube' : 'link', name: name.trim() || guess, url });
+  linkEl.value = ''; renderLib();
+}
+document.getElementById('addLink').addEventListener('click', addLink);
+linkEl.addEventListener('keydown', e => { if (e.key === 'Enter') addLink(); });
+renderLib();
+
+/* ---------- Deine Töne: aufgenommene Steinchen-Zeilen im Raster ---------- */
+// Links im Raster auf 🔴 tippen → aufnehmen → nochmal tippen → fertig. Danach die Steinchen der Zeile anklicken wie beim Schlagzeug.
+const SLOTS = REC.map(() => null); // je Zeile: { buffer, name } oder null
+const MAX_REC = 3; // Sekunden
+const dbAllT = async () => req((await store('readonly', 'toene')).getAll());
+const dbPutT = async item => req((await store('readwrite', 'toene')).put(item));
+const dbDelT = async slot => req((await store('readwrite', 'toene')).delete(slot));
+const toeneInfo = document.getElementById('toeneInfo'), toeneTools = document.getElementById('toeneTools');
+
+// Datei entpacken, Stille am Anfang wegschneiden, auf gleiche Lautstärke bringen
+async function makeBuffer(blob, start = 0, maxLen = MAX_REC){
+  if (!ctx) audio();
+  const src = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const sr = src.sampleRate, ch0 = src.getChannelData(0);
+  let s0 = Math.min(Math.floor(start * sr), ch0.length - 1);
+  let peakAll = 0; for (let i = s0; i < ch0.length; i += 64) peakAll = Math.max(peakAll, Math.abs(ch0[i]));
+  const thr = Math.max(.01, peakAll * .08);
+  while (s0 < ch0.length && Math.abs(ch0[s0]) < thr) s0++;
+  s0 = Math.max(0, s0 - Math.floor(sr * .01));
+  const len = Math.min(Math.floor(maxLen * sr), ch0.length - s0);
+  if (len < sr * .05) throw new Error('zu kurz');
+  const out = ctx.createBuffer(src.numberOfChannels, len, sr);
+  let peak = 0;
+  for (let c = 0; c < src.numberOfChannels; c++){
+    const d = src.getChannelData(c).slice(s0, s0 + len);
+    for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    out.copyToChannel(d, c);
+  }
+  const gain = peak > 0 ? .9 / peak : 1, fade = Math.floor(sr * .03);
+  for (let c = 0; c < out.numberOfChannels; c++){
+    const d = out.getChannelData(c);
+    for (let i = 0; i < d.length; i++) d[i] *= gain * (i > d.length - fade ? (d.length - i) / fade : 1);
+  }
+  return out;
+}
+function playSlot(i, t){
+  const sl = SLOTS[i]; if (!sl) return;
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = sl.buffer; g.gain.value = .85;
+  src.connect(g); g.connect(master); src.start(t);
+}
+
+// Zeilen-Schild links im Raster: leer = 🔴, Aufnahme läuft = ⏹, fertig = 🎤
+function renderSlots(){
+  REC.forEach((rw, i) => {
+    const lab = recLabels[i]; lab.classList.toggle('empty', !SLOTS[i]); lab.classList.toggle('recording', recSlot === i);
+    lab.textContent = recSlot === i ? '⏹' : SLOTS[i] ? '🎤' : '🔴';
+    lab.title = recSlot === i ? 'Aufnahme beenden' : SLOTS[i] ? `${SLOTS[i].name} – anhören` : 'Hier tippen und einen Ton aufnehmen';
+    cells[NOTES.length + DRUMS.length + i].forEach(c => c.classList.toggle('nosound', !SLOTS[i]));
+  });
+  toeneTools.innerHTML = '';
+  SLOTS.forEach((sl, i) => {
+    if (!sl) return;
+    const wrap = document.createElement('span'); wrap.className = 'slotchip'; wrap.style.setProperty('--c', REC[i].c);
+    wrap.innerHTML = `<b></b><button title="Neu aufnehmen">🔄</button><button title="Löschen">🗑️</button>`;
+    wrap.querySelector('b').textContent = sl.name;
+    const [again, del] = wrap.querySelectorAll('button');
+    again.addEventListener('click', () => startSlotRec(i));
+    del.addEventListener('click', async () => {
+      if (!await askYes(`„${sl.name}“ wirklich löschen?`)) return;
+      await dbDelT(i); SLOTS[i] = null; renderSlots();
+    });
+    toeneTools.appendChild(wrap);
+  });
+}
+
+async function setSlot(i, blob, name, start = 0){
+  let buffer;
+  try { buffer = await makeBuffer(blob, start); }
+  catch { tell('Da war leider kein Ton zu hören. 😕 Probier es nochmal etwas lauter.'); return false; }
+  SLOTS[i] = { buffer, name };
+  await dbPutT({ slot: i, name, blob, start });
+  renderSlots();
+  audio(); playSlot(i, ctx.currentTime); // gleich vorspielen
+  return true;
+}
+
+let recSlot = -1, slotRec = null, slotStop = null, slotTick = null;
+async function startSlotRec(i){
+  if (slotRec) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch { toeneInfo.textContent = '😕 Das Mikrofon geht hier nicht. Erlaube es oben in der Adressleiste – oder öffne die App in Firefox.'; return; }
+  const chunks = [], t0 = Date.now();
+  slotRec = new MediaRecorder(stream); recSlot = i; renderSlots();
+  slotRec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  slotRec.onstop = async () => {
+    clearTimeout(slotStop); clearInterval(slotTick); stream.getTracks().forEach(t => t.stop());
+    const type = slotRec.mimeType || 'audio/webm'; slotRec = null; recSlot = -1; renderSlots();
+    if (await setSlot(i, new Blob(chunks, { type }), `Ton ${i + 1}`)) toeneInfo.textContent = `✅ Ton ${i + 1} ist fertig! Jetzt die Steinchen in seiner Zeile anklicken.`;
+  };
+  slotRec.start();
+  slotTick = setInterval(() => { toeneInfo.textContent = `🔴 Aufnahme Ton ${i + 1} … noch ${(MAX_REC - (Date.now() - t0) / 1000).toFixed(1)} s – tippe auf ⏹, wenn du fertig bist.`; }, 100);
+  slotStop = setTimeout(() => slotRec?.stop(), MAX_REC * 1000);
+}
+// Kleines Menü an einem Zeilen-Schild: anhören, neu aufnehmen, löschen, Steinchen leeren
+const rowMenu = document.createElement('div'); rowMenu.className = 'rowmenu'; rowMenu.hidden = true;
+document.body.appendChild(rowMenu);
+function clearRow(r){ S().grid[r] = S().grid[r].map(() => false); paint(); save(); }
+function openRowMenu(lab, r, items){
+  rowMenu.innerHTML = '';
+  for (const [icon, text, fn] of items){
+    const b = document.createElement('button');
+    b.innerHTML = `<span>${icon}</span> `; b.appendChild(document.createTextNode(text));
+    b.addEventListener('click', () => { rowMenu.hidden = true; fn(); });
+    rowMenu.appendChild(b);
+  }
+  rowMenu.hidden = false;
+  const rc = lab.getBoundingClientRect(), mw = rowMenu.offsetWidth, mh = rowMenu.offsetHeight;
+  rowMenu.style.left = Math.min(window.innerWidth - mw - 8, rc.right + 6) + 'px';
+  rowMenu.style.top = Math.max(8, Math.min(window.innerHeight - mh - 8, rc.top - 4)) + 'px';
+}
+document.addEventListener('pointerdown', e => { if (!rowMenu.hidden && !rowMenu.contains(e.target) && !e.target.closest('.lab')) rowMenu.hidden = true; });
+window.addEventListener('scroll', () => { rowMenu.hidden = true; }, { passive: true });
+
+recLabels.forEach((lab, i) => lab.addEventListener('click', () => {
+  if (recSlot === i){ slotRec?.stop(); return; }
+  if (!SLOTS[i]){ startSlotRec(i); return; } // leer: gleich aufnehmen
+  const r = NOTES.length + DRUMS.length + i;
+  openRowMenu(lab, r, [
+    ['▶', 'Anhören', () => { audio(); playSlot(i, ctx.currentTime); }],
+    ['🔄', 'Neu aufnehmen', () => startSlotRec(i)],
+    ['🧹', 'Steinchen dieser Zeile leeren', () => clearRow(r)],
+    ['🗑️', 'Ton löschen', async () => {
+      if (!await askYes(`„${SLOTS[i].name}“ löschen? Danach kannst du hier einen neuen Ton aufnehmen.`)) return;
+      await dbDelT(i); SLOTS[i] = null; renderSlots();
+    }],
+  ]);
+}));
+// Auch bei Ton- und Schlagzeug-Zeilen: Schild antippen → Zeile leeren
+document.querySelectorAll('.lab:not(.reclab)').forEach((lab, r) => {
+  lab.style.cursor = 'pointer'; lab.title = 'Antippen für Zeilen-Menü';
+  lab.addEventListener('click', () => openRowMenu(lab, r, [
+    ['▶', 'Anhören', () => { audio(); sound(r, ctx.currentTime); }],
+    ['🧹', 'Steinchen dieser Zeile leeren', () => clearRow(r)],
+  ]));
+});
+
+// Ein Stück aus einem Lied (Datei oder Aufnahme) kommt in eine Ton-Zeile
+async function instFromSong(it){
+  let i = SLOTS.findIndex(s => !s);
+  if (i < 0){
+    const w = await askText(`Alle ${REC.length} Ton-Zeilen sind voll. Welche soll ersetzt werden? (1–${REC.length})`, '1'); if (w === null) return;
+    i = Math.min(REC.length, Math.max(1, parseInt(w) || 1)) - 1;
+  }
+  const s = await askText(`Ab welcher Sekunde soll das Stück aus „${it.name}“ genommen werden?\n(0 = vom Anfang)`, '0');
+  if (s === null) return;
+  const start = Math.max(0, parseFloat(String(s).replace(',', '.')) || 0);
+  if (await setSlot(i, it.blob, it.name, start)){
+    toeneInfo.textContent = `✅ „${it.name}“ ist jetzt in Zeile ${i + 1}. Klick die Steinchen an!`;
+    gridEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+async function loadSlots(){
+  let items = await dbAllT();
+  if (!items.length){ // früher gebaute „eigene Instrumente“ übernehmen
+    try {
+      const old = (await req((await store('readonly', 'instrumente')).getAll())).slice(0, REC.length);
+      for (let i = 0; i < old.length; i++) await dbPutT({ slot: i, name: old[i].name, blob: old[i].blob, start: old[i].start || 0 });
+      items = await dbAllT();
+    } catch {}
+  }
+  for (const it of items){
+    if (it.slot >= REC.length) continue;
+    try { SLOTS[it.slot] = { name: it.name, buffer: await makeBuffer(it.blob, it.start || 0) }; } catch {}
+  }
+  renderSlots();
+}
+renderSlots(); loadSlots();
+
+/* ---------- Ton-Ausgabe wählen (z. B. nur Kopfhörer) ---------- */
+const outBtn = document.getElementById('outBtn'), outPanel = document.getElementById('outPanel');
+const outList = document.getElementById('outList'), outSub = document.getElementById('outSub'), outName = document.getElementById('outName');
+let sinkId = localStorage.getItem('geheimapp-sink') || '', sinkLabel = localStorage.getItem('geheimapp-sink-name') || '';
+const canSink = 'setSinkId' in HTMLMediaElement.prototype && 'setSinkId' in (window.AudioContext?.prototype || {});
+async function applySink(){
+  outName.textContent = sinkId ? 'Ton: ' + (sinkLabel || 'Gewähltes Gerät') : 'Ton: Standard';
+  if (!canSink) return;
+  try { if (ctx) await ctx.setSinkId(sinkId); await linkPlayer.setSinkId(sinkId); }
+  catch { sinkId = ''; sinkLabel = ''; localStorage.removeItem('geheimapp-sink'); outName.textContent = 'Ton: Standard'; }
+}
+// Neu erzeugter Klang-Mixer soll gleich das gewählte Gerät benutzen
+const _audio = audio;
+audio = function(){ const fresh = !ctx; _audio(); if (fresh) setTimeout(() => { try { cymbal(); } catch {} }, 30); /* Becken schon mal vorberechnen */ if (fresh && sinkId && canSink) ctx.setSinkId(sinkId).catch(() => {}); };
+async function showOutputs(){
+  outPanel.hidden = !outPanel.hidden; if (outPanel.hidden) return;
+  if (!canSink){ outSub.textContent = '😕 Dieser Browser kann den Ton nicht umleiten. Stell die Kopfhörer unten rechts bei 🔊 in Windows ein – oder nimm Chrome oder Edge.'; outList.innerHTML = ''; return; }
+  outList.innerHTML = '<span class="info">Suche Geräte …</span>';
+  let devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
+  if (devs.length && !devs.some(d => d.label)){ // Namen gibt der Browser erst nach einer Erlaubnis heraus
+    outSub.textContent = 'Damit du die Namen der Geräte siehst, fragt der Browser kurz nach dem Mikrofon. Bitte erlauben – es wird nichts aufgenommen.';
+    try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch {}
+    devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput');
+  }
+  outSub.textContent = 'Wähle deine Kopfhörer, dann hört man den Ton nur dort.';
+  outList.innerHTML = '';
+  const opts = [{ deviceId: '', label: 'Standard (wie in Windows eingestellt)' }, ...devs.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications')];
+  opts.forEach((d, i) => {
+    const b = document.createElement('button'); b.className = 'tool'; b.style.textAlign = 'left';
+    const isOn = d.deviceId === sinkId;
+    b.innerHTML = `<span>${isOn ? '✅' : (/kopfh|headph|headset|usb/i.test(d.label) ? '🎧' : '🔊')}</span> `;
+    b.appendChild(document.createTextNode(d.label || `Gerät ${i}`));
+    if (isOn) b.style.background = '#ffd23f55';
+    b.addEventListener('click', async () => {
+      sinkId = d.deviceId; sinkLabel = d.deviceId ? (d.label || `Gerät ${i}`) : '';
+      localStorage.setItem('geheimapp-sink', sinkId); localStorage.setItem('geheimapp-sink-name', sinkLabel);
+      await applySink();
+      audio(); note(NOTES[2].f, ctx.currentTime); // Probeton auf dem gewählten Gerät
+      outPanel.hidden = false; outPanel.hidden = true; showOutputs();
+    });
+    outList.appendChild(b);
+  });
+}
+outBtn.addEventListener('click', showOutputs);
+applySink();
+
+/* ---------- Lieder und Strophen verwalten ---------- */
+const songSel = document.getElementById('songSel'), strTabs = document.getElementById('strTabs');
+const strReps = document.getElementById('strReps'), onlyThis = document.getElementById('onlyThis'), lyrTitle = document.getElementById('lyrTitle');
+const stropheEmpty = st => !st.lyrics.trim() && !st.grid.some(row => row.some(Boolean));
+function renderSongs(){
+  songSel.innerHTML = '';
+  lib.songs.forEach((sg, i) => { const o = document.createElement('option'); o.value = i; o.textContent = sg.name; songSel.appendChild(o); });
+  songSel.value = lib.cur;
+}
+function renderStrophen(){
+  strTabs.innerHTML = '';
+  song.strophen.forEach((st, i) => {
+    const b = document.createElement('button'); b.className = 'strtab' + (i === view ? ' on' : '') + (st.lyrics.trim() ? ' lyr' : '');
+    b.textContent = i + 1; b.title = `Strophe ${i + 1}`;
+    b.addEventListener('click', () => { view = i; renderStrophen(); if (playing && onlyThis.checked) start(); });
+    strTabs.appendChild(b);
+  });
+  strReps.value = [...strReps.options].some(o => +o.value === S().reps) ? S().reps : 1;
+  lyricsEl.value = S().lyrics;
+  lyrTitle.textContent = song.strophen.length > 1 ? `Text für Strophe ${view + 1}` : 'dein Liedtext';
+  paint(); if (!playing) showLyric();
+}
+function renderAll(){
+  tempo.value = song.bpm; showInst(); renderSongs(); renderStrophen(); renderVideo();
+}
+function switchSong(i){
+  if (playing) stop();
+  lib.cur = i; song = lib.songs[i]; view = 0; save(); renderAll();
+}
+songSel.addEventListener('change', () => switchSong(+songSel.value));
+document.getElementById('songNew').addEventListener('click', async () => {
+  const name = await askText('Wie soll dein neues Lied heißen?', `Lied ${lib.songs.length + 1}`); if (name === null) return;
+  lib.songs.push(newSong(name.trim() || `Lied ${lib.songs.length + 1}`)); switchSong(lib.songs.length - 1);
+});
+document.getElementById('songRen').addEventListener('click', async () => {
+  const name = await askText('Neuer Name für dein Lied:', song.name); if (name === null || !name.trim()) return;
+  song.name = name.trim(); save(); renderSongs();
+});
+document.getElementById('songCopy').addEventListener('click', () => {
+  const c = JSON.parse(JSON.stringify(song)); c.name = song.name + ' (Kopie)';
+  lib.songs.splice(lib.cur + 1, 0, c); switchSong(lib.cur + 1);
+});
+document.getElementById('songDel').addEventListener('click', async () => {
+  if (!await askYes(`Das Lied „${song.name}“ mit allen Strophen wirklich löschen?`)) return;
+  lib.songs.splice(lib.cur, 1);
+  if (!lib.songs.length) lib.songs.push(newSong('Mein Lied'));
+  switchSong(Math.min(lib.cur, lib.songs.length - 1));
+});
+document.getElementById('strAdd').addEventListener('click', () => {
+  song.strophen.splice(view + 1, 0, newStrophe()); view++; save(); renderStrophen();
+});
+document.getElementById('strCopy').addEventListener('click', () => {
+  song.strophen.splice(view + 1, 0, JSON.parse(JSON.stringify(S()))); view++; save(); renderStrophen();
+});
+document.getElementById('strDel').addEventListener('click', async () => {
+  if (song.strophen.length === 1){
+    if (stropheEmpty(S()) || !await askYes('Das ist die einzige Strophe. Alles darin leeren?')) return;
+    song.strophen[0] = newStrophe(); save(); renderStrophen(); return;
+  }
+  if (!stropheEmpty(S()) && !await askYes(`Strophe ${view + 1} wirklich löschen?`)) return;
+  song.strophen.splice(view, 1); view = Math.min(view, song.strophen.length - 1); save(); renderStrophen();
+});
+strReps.addEventListener('change', () => { S().reps = +strReps.value; save(); });
+onlyThis.addEventListener('change', () => { if (playing) start(); });
+// Ein Strophen-Reiter zeigt 🎤, sobald Text da ist
+lyricsEl.addEventListener('input', () => { strTabs.children[view]?.classList.toggle('lyr', !!S().lyrics.trim()); });
+
+/* ---------- Eigene Frage-Kästchen (statt der Browser-Fenster, die z. B. im App-Fenster nicht gehen) ---------- */
+function dialogBox(msg, { input = null, ok = 'OK', cancel = 'Abbrechen' } = {}){
+  return new Promise(resolve => {
+    const wrap = document.createElement('div'); wrap.className = 'dlg';
+    wrap.innerHTML = `<div class="dlg-card"><p></p>${input !== null ? '<input type="text">' : ''}<div class="dlg-btns">${cancel ? '<button class="tool no"></button>' : ''}<button class="tool yes"></button></div></div>`;
+    wrap.querySelector('p').textContent = msg;
+    const inp = wrap.querySelector('input'); if (inp){ inp.value = input; }
+    const yes = wrap.querySelector('.yes'), no = wrap.querySelector('.no');
+    yes.textContent = ok; if (no) no.textContent = cancel;
+    const done = v => { wrap.remove(); document.removeEventListener('keydown', key, true); resolve(v); };
+    const key = e => { if (e.key === 'Escape'){ e.stopPropagation(); done(inp ? null : false); } if (e.key === 'Enter'){ e.preventDefault(); e.stopPropagation(); done(inp ? inp.value : true); } };
+    yes.addEventListener('click', () => done(inp ? inp.value : true));
+    no?.addEventListener('click', () => done(inp ? null : false));
+    wrap.addEventListener('pointerdown', e => { if (e.target === wrap) done(inp ? null : false); });
+    document.addEventListener('keydown', key, true);
+    document.body.appendChild(wrap);
+    (inp || yes).focus(); inp?.select();
+  });
+}
+const askText = (msg, def = '') => dialogBox(msg, { input: def });
+const askYes = msg => dialogBox(msg, { ok: 'Ja', cancel: 'Nein' });
+const tell = msg => dialogBox(msg, { cancel: null });
+
+/* ---------- Sterne ---------- */
+for (let i = 0; i < 50; i++){
+  const st = document.createElement('div'); st.className = 'star';
+  st.style.left = Math.random() * 100 + 'vw'; st.style.top = Math.random() * 100 + 'vh';
+  st.style.animationDelay = (Math.random() * 2.5) + 's';
+  document.body.appendChild(st);
+}
+
+/* ---------- 🎬 Video-Studio: Tiere aus MathPets tanzen zu deinem Lied ---------- */
+const stage = document.getElementById('stage'), sctx = stage.getContext('2d');
+const SW = stage.width, SH = stage.height;
+const castEl = document.getElementById('castList'), petGrid = document.getElementById('petGrid'), bgRow = document.getElementById('bgRow');
+const vPlay = document.getElementById('vPlay'), vRec = document.getElementById('vRec'), vInfo = document.getElementById('vInfo');
+const vResult = document.getElementById('vResult'), vVideo = vResult.querySelector('video'), vDown = document.getElementById('vDown');
+const MAX_CAST = 6;
+const DANCES = [
+  ['huepfen', '🦘 Hüpfen'], ['wackeln', '〰️ Wackeln'], ['drehen', '🌀 Drehen'],
+  ['schweben', '☁️ Schweben'], ['zappeln', '⚡ Zappeln'], ['kreisen', '🎠 Im Kreis'], ['still', '🧍 Stillstehen'],
+];
+const BGS = [ ['geheim', '💜 Geheim'], ['wiese', '🌼 Wiese'], ['meer', '🌊 Meer'], ['weltall', '🌌 Weltall'], ['disco', '🪩 Disco'], ['zauber', '🦄 Zauber'] ];
+const PET = Object.fromEntries(PETS.map(p => [p.type, p]));
+
+// Jede Lied-Datei merkt sich ihre eigene Bühne
+function vid(){ if (!song.video) song.video = { bg: 'geheim', cast: [] }; return song.video; }
+
+// SVG → Bild (für die Bühne). Zwei Varianten: normale Augen und fröhliche Augen.
+const IMG = {};
+function petImg(type, happy){
+  const key = type + (happy ? ':h' : '');
+  if (IMG[key]) return IMG[key];
+  const hide = happy ? '.eo,.es{display:none}' : '.eh,.es{display:none}';
+  const svg = PET[type].svg.replace('<svg ', `<svg width="240" height="308" `).replace(/(<svg[^>]*>)/, `$1<style>${hide}</style>`);
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  return IMG[key] = img;
+}
+
+// Auswahl der Tiere (unten)
+PETS.forEach(p => {
+  const b = document.createElement('button'); b.className = 'petbtn'; b.title = `${p.name} (${p.label})`;
+  b.appendChild(petImg(p.type).cloneNode()); const n = document.createElement('span'); n.textContent = p.name; b.appendChild(n);
+  b.addEventListener('click', () => {
+    const v = vid();
+    if (v.cast.length >= MAX_CAST){ tell(`Auf die Bühne passen höchstens ${MAX_CAST} Tiere. Nimm erst eins runter (✕).`); return; }
+    const i = v.cast.length;
+    v.cast.push({ type: p.type, x: .14 + (i % 6) * .145, y: .86, dance: DANCES[i % 6][0], size: 1 });
+    save(); renderCast();
+  });
+  petGrid.appendChild(b);
+});
+BGS.forEach(([id, label]) => {
+  const b = document.createElement('button'); b.className = 'tool small bgbtn'; b.dataset.bg = id; b.textContent = label;
+  b.addEventListener('click', () => { vid().bg = id; save(); renderCast(); });
+  bgRow.appendChild(b);
+});
+
+function renderCast(){
+  const v = vid();
+  bgRow.querySelectorAll('.bgbtn').forEach(b => b.classList.toggle('on', b.dataset.bg === v.bg));
+  castEl.innerHTML = '';
+  if (!v.cast.length){ castEl.innerHTML = '<p class="info" style="margin:0">Noch keine Tiere auf der Bühne – tipp unten auf ein Tier! 🐾</p>'; return; }
+  v.cast.forEach((c, i) => {
+    const row = document.createElement('div'); row.className = 'castrow';
+    row.appendChild(petImg(c.type).cloneNode());
+    const nm = document.createElement('b'); nm.textContent = PET[c.type].name; row.appendChild(nm);
+    const sel = document.createElement('select'); sel.title = 'Tanzbewegung';
+    DANCES.forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; sel.appendChild(o); });
+    sel.value = c.dance; sel.addEventListener('change', () => { c.dance = sel.value; save(); });
+    const size = document.createElement('select'); size.title = 'Größe';
+    [['.7', 'klein'], ['1', 'mittel'], ['1.35', 'groß']].forEach(([val, l]) => { const o = document.createElement('option'); o.value = val; o.textContent = l; size.appendChild(o); });
+    size.value = String(c.size); size.addEventListener('change', () => { c.size = +size.value; save(); });
+    const del = document.createElement('button'); del.textContent = '✕'; del.title = 'Von der Bühne nehmen';
+    del.addEventListener('click', () => { v.cast.splice(i, 1); save(); renderCast(); });
+    row.append(sel, size, del);
+    castEl.appendChild(row);
+  });
+}
+function renderVideo(){ renderCast(); }
+
+// Tiere auf der Bühne verschieben
+let dragC = null;
+function stagePos(e){ const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+stage.addEventListener('pointerdown', e => {
+  const [x, y] = stagePos(e), cast = vid().cast;
+  for (let i = cast.length - 1; i >= 0; i--){
+    const c = cast[i], h = .42 * c.size, w = h * (SH / SW) * (240 / 308);
+    if (x > c.x - w / 2 && x < c.x + w / 2 && y > c.y - h && y < c.y + .02){
+      dragC = c; stage.setPointerCapture(e.pointerId); cast.push(cast.splice(i, 1)[0]); // nach vorne holen
+      fx.happy[c.type] = performance.now(); return;
+    }
+  }
+});
+stage.addEventListener('pointermove', e => {
+  if (!dragC) return; const [x, y] = stagePos(e);
+  dragC.x = Math.min(.95, Math.max(.05, x)); dragC.y = Math.min(.98, Math.max(.35, y + .21 * dragC.size));
+});
+const endDrag = () => { if (dragC){ dragC = null; save(); renderCast(); } };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+
+// Musik → Bewegung: der Abspieler meldet jeden Schritt (Zeit, Schritt, welche Zeilen klingen)
+const vq = [];
+const fx = { step: 0, stepAt: 0, kick: 0, clap: 0, becken: 0, note: 0, happy: {} };
+function videoEvent(t, s, hits){ vq.push({ t, s, hits }); if (vq.length > 200) vq.shift(); }
+function pumpEvents(){
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  while (vq.length && vq[0].t <= now){
+    const ev = vq.shift(); fx.step = ev.s; fx.stepAt = ev.t;
+    for (const r of ev.hits){
+      if (r < NOTES.length) fx.note = now;
+      else if (r < NOTES.length + DRUMS.length){ const id = DRUMS[r - NOTES.length].id; if (id === 'kick') fx.kick = now; if (id === 'clap') fx.clap = now; if (id === 'becken') fx.becken = now; }
+      else fx.note = now;
+    }
+  }
+}
+
+// ---------- Hintergründe ----------
+const rnd = (() => { let s = 7; return () => (s = (s * 9301 + 49297) % 233280) / 233280; })();
+const STARS = Array.from({ length: 90 }, () => [rnd(), rnd() * .8, rnd()]);
+const SPARK = Array.from({ length: 30 }, () => [rnd(), rnd(), rnd()]);
+function drawBg(bg, T, beat, pulse){
+  const g = (a, b, y0 = 0, y1 = SH) => { const gr = sctx.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, a); gr.addColorStop(1, b); return gr; };
+  sctx.font = '40px "Segoe UI Symbol","Segoe UI Emoji",sans-serif'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+  if (bg === 'wiese'){
+    sctx.fillStyle = g('#8fd3ff', '#dff4ff'); sctx.fillRect(0, 0, SW, SH);
+    sctx.fillStyle = '#ffe066'; sctx.beginPath(); sctx.arc(830, 90, 50 + pulse * 6, 0, 7); sctx.fill();
+    for (let i = 0; i < 3; i++){ const cx = ((T * 12 + i * 380) % (SW + 200)) - 100; sctx.fillStyle = '#ffffffdd'; [[0,0,40],[35,-12,32],[70,0,36]].forEach(([dx,dy,r]) => { sctx.beginPath(); sctx.arc(cx + dx, 90 + i * 40 + dy, r, 0, 7); sctx.fill(); }); }
+    sctx.fillStyle = '#7cd67c'; sctx.beginPath(); sctx.ellipse(250, SH + 60, 420, 230, 0, 0, 7); sctx.fill();
+    sctx.fillStyle = '#5fc46a'; sctx.beginPath(); sctx.ellipse(760, SH + 80, 460, 240, 0, 0, 7); sctx.fill();
+    sctx.font = '30px "Segoe UI Emoji"'; for (let i = 0; i < 12; i++) sctx.fillText(i % 2 ? '🌼' : '🌷', 40 + i * 80, SH - 30 - (i % 3) * 22 - (i % 4 === beat % 4 ? pulse * 8 : 0));
+  } else if (bg === 'meer'){
+    sctx.fillStyle = g('#3fb8e8', '#0b4f8a'); sctx.fillRect(0, 0, SW, SH);
+    sctx.fillStyle = '#f2d59b'; sctx.beginPath(); sctx.ellipse(SW / 2, SH + 40, SW * .7, 110, 0, 0, 7); sctx.fill();
+    sctx.strokeStyle = '#ffffff88'; sctx.lineWidth = 2;
+    for (let i = 0; i < 25; i++){ const x = (i * 97) % SW + Math.sin(T + i) * 10, y = SH - ((T * 40 + i * 53) % (SH + 40)); sctx.beginPath(); sctx.arc(x, y, 4 + (i % 4) * 2, 0, 7); sctx.stroke(); }
+    sctx.font = '34px "Segoe UI Emoji"'; ['🐚', '🪸', '🌿', '🐚', '🪸'].forEach((e, i) => sctx.fillText(e, 90 + i * 200, SH - 30));
+  } else if (bg === 'weltall'){
+    sctx.fillStyle = g('#0a0620', '#2a1250'); sctx.fillRect(0, 0, SW, SH);
+    STARS.forEach(([x, y, p]) => { sctx.globalAlpha = .4 + .6 * Math.abs(Math.sin(T * 1.5 + p * 9)); sctx.fillStyle = '#fff'; sctx.fillRect(x * SW, y * SH, 2.5, 2.5); }); sctx.globalAlpha = 1;
+    sctx.fillStyle = '#ff9ecb'; sctx.beginPath(); sctx.arc(150, 120, 55 + pulse * 4, 0, 7); sctx.fill();
+    sctx.strokeStyle = '#ffd6f0'; sctx.lineWidth = 6; sctx.beginPath(); sctx.ellipse(150, 120, 95, 22, -.3, 0, 7); sctx.stroke();
+    sctx.fillStyle = '#3b2a6e'; sctx.beginPath(); sctx.ellipse(SW / 2, SH + 140, SW * .8, 220, 0, 0, 7); sctx.fill();
+    sctx.font = '46px "Segoe UI Emoji"'; sctx.fillText('🚀', (T * 60) % (SW + 200) - 100, 80 + Math.sin(T) * 20);
+  } else if (bg === 'disco'){
+    sctx.fillStyle = '#14072b'; sctx.fillRect(0, 0, SW, SH);
+    const cols = ['#ff5d8f', '#4d9bff', '#6bd968', '#ffc93c', '#c56dff'];
+    for (let i = 0; i < 5; i++){ const a = Math.sin(T * 1.2 + i * 1.3) * .6; sctx.save(); sctx.translate(SW / 2 + (i - 2) * 150, 0); sctx.rotate(a); sctx.globalAlpha = .18 + pulse * .15; sctx.fillStyle = cols[i]; sctx.beginPath(); sctx.moveTo(0, 0); sctx.lineTo(-90, SH * 1.1); sctx.lineTo(90, SH * 1.1); sctx.fill(); sctx.restore(); }
+    sctx.globalAlpha = 1;
+    for (let x = 0; x < 12; x++) for (let y = 0; y < 3; y++){ sctx.fillStyle = (x + y + beat) % 3 === 0 ? cols[(x + beat) % 5] + 'aa' : '#2a1250'; sctx.fillRect(x * SW / 12 + 2, SH - 120 + y * 40 + 2, SW / 12 - 4, 36); }
+    sctx.font = '70px "Segoe UI Emoji"'; sctx.save(); sctx.translate(SW / 2, 60); sctx.rotate(T); sctx.fillText('🪩', 0, 0); sctx.restore();
+  } else if (bg === 'zauber'){
+    sctx.fillStyle = g('#ffd6f0', '#b49bff'); sctx.fillRect(0, 0, SW, SH);
+    ['#ff5d8f', '#ff8c42', '#ffc93c', '#6bd968', '#4d9bff', '#8a6dff'].forEach((c, i) => { sctx.strokeStyle = c; sctx.globalAlpha = .55; sctx.lineWidth = 14; sctx.beginPath(); sctx.arc(SW / 2, SH + 40, 520 - i * 14, Math.PI, 0); sctx.stroke(); });
+    sctx.globalAlpha = 1; sctx.font = '26px "Segoe UI Emoji"';
+    SPARK.forEach(([x, y, p]) => { sctx.globalAlpha = Math.abs(Math.sin(T * 2 + p * 7)); sctx.fillText('✨', x * SW, y * SH * .8); }); sctx.globalAlpha = 1;
+    sctx.fillStyle = '#ffffff66'; sctx.beginPath(); sctx.ellipse(SW / 2, SH + 30, SW * .7, 110, 0, 0, 7); sctx.fill();
+  } else { // geheim: Flieder mit violetten Noten
+    sctx.fillStyle = '#e6d8f5'; sctx.fillRect(0, 0, SW, SH);
+    sctx.fillStyle = '#9b6fd6'; const notes = ['♪', '♫', '♬', '♩'];
+    for (let i = 0; i < 28; i++){ const x = ((i * 137 + T * 25) % (SW + 80)) - 40, y = ((i * 89 - T * 18) % (SH + 80) + SH + 80) % (SH + 80) - 40; sctx.font = `${30 + (i % 3) * 10}px "Segoe UI Symbol",sans-serif`; sctx.fillText(notes[i % 4], x, y); }
+    sctx.fillStyle = '#7b3fc4'; sctx.globalAlpha = .25; sctx.beginPath(); sctx.ellipse(SW / 2, SH + 30, SW * .7, 100, 0, 0, 7); sctx.fill(); sctx.globalAlpha = 1;
+  }
+}
+
+// ---------- Tänze ----------
+function dancePose(c, i, bp, T, now){
+  const k = Math.max(0, 1 - (now - fx.kick) * 4), cl = Math.max(0, 1 - (now - fx.clap) * 5), bk = Math.max(0, 1 - (now - fx.becken) * 1.5);
+  let dx = 0, dy = 0, rot = 0, sx = 1, sy = 1;
+  const ph = i * .7;
+  if (!playing){ sy = 1 + Math.sin(T * 2 + ph) * .02; return { dx, dy, rot, sx, sy }; } // atmen
+  switch (c.dance){
+    case 'huepfen': { const p = (bp % 4) / 4; dy = -Math.sin(p * Math.PI) * (45 + k * 40); if (p > .9 || p < .06){ sy = .9; sx = 1.08; } break; }
+    case 'wackeln': rot = Math.sin(bp / 2 * Math.PI + ph) * (.22 + cl * .15); dx = Math.sin(bp / 2 * Math.PI + ph) * 12; break;
+    case 'drehen': rot = (bp / 8) * Math.PI * 2 + bk * Math.PI * 2; dy = -k * 20; break;
+    case 'schweben': dy = -30 + Math.sin(T * 2 + ph) * 22; rot = Math.sin(T * 1.3 + ph) * .1; break;
+    case 'zappeln': { const z = Math.sin(bp * Math.PI * 2); sx = 1 + z * .12; sy = 1 - z * .12; dx = Math.sin(bp * 7 + ph) * 6; dy = -k * 25; rot = cl * .2 * Math.sin(T * 30); break; }
+    case 'kreisen': { const a = (bp / 16) * Math.PI * 2 + ph; dx = Math.cos(a) * 70; dy = Math.sin(a) * 18 - 8; sx = Math.cos(a) > 0 ? 1 : -1; break; }
+    default: sy = 1 + k * .05;
+  }
+  return { dx, dy, rot, sx, sy };
+}
+
+function drawStage(){
+  pumpEvents();
+  const T = performance.now() / 1000, now = ctx ? ctx.currentTime : 0, v = vid();
+  const bp = playing && ctx ? fx.step + Math.min(1, Math.max(0, (now - fx.stepAt) / stepLen())) : 0; // Position im Takt (0–16)
+  const beat = Math.floor(bp / 4), pulse = playing ? Math.max(0, 1 - (bp % 4) * .6) : 0;
+  drawBg(v.bg, T, beat, pulse);
+  // Tiere von hinten (oben) nach vorne (unten) zeichnen
+  [...v.cast].map((c, i) => [c, i]).sort((a, b) => a[0].y - b[0].y).forEach(([c, i]) => {
+    const happy = (playing && (now - fx.note < .18 || now - fx.kick < .15)) || performance.now() - (fx.happy[c.type] || 0) < 600;
+    const img = petImg(c.type, happy); if (!img.complete || !img.naturalWidth) return;
+    const h = SH * .42 * c.size, w = h * 240 / 308, p = dancePose(c, i, bp, T, now);
+    sctx.save(); sctx.translate(c.x * SW + p.dx, c.y * SH + p.dy - h / 2); sctx.rotate(p.rot); sctx.scale(p.sx, p.sy);
+    sctx.drawImage(img, -w / 2, -h / 2, w, h); sctx.restore();
+  });
+  // Liedtext als Untertitel
+  const line = playing ? kNow.textContent.replace(/^🎤\s*/, '') : '';
+  if (line && line !== '🎵'){
+    sctx.font = 'bold 34px "Segoe UI",system-ui,sans-serif'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+    const tw = Math.min(SW - 40, sctx.measureText(line).width + 50);
+    sctx.fillStyle = '#14072bbb'; sctx.beginPath(); sctx.roundRect(SW / 2 - tw / 2, SH - 70, tw, 52, 18); sctx.fill();
+    sctx.fillStyle = '#fff'; sctx.fillText(line, SW / 2, SH - 44, SW - 60);
+  }
+  // Liedname oben links
+  sctx.font = 'bold 22px "Segoe UI",system-ui,sans-serif'; sctx.textAlign = 'left'; sctx.textBaseline = 'top';
+  sctx.fillStyle = '#14072b88'; const tn = '🎵 ' + song.name, tw2 = sctx.measureText(tn).width + 24;
+  sctx.beginPath(); sctx.roundRect(14, 14, tw2, 36, 12); sctx.fill(); sctx.fillStyle = '#fff'; sctx.fillText(tn, 26, 21);
+  vPlay.textContent = playing ? '⏹ Stopp' : '▶ Vorschau';
+  requestAnimationFrame(drawStage);
+}
+vPlay.addEventListener('click', () => playing ? stop() : start());
+
+// ---------- Video aufnehmen ----------
+let vRecorder = null, vStopTimer = null, vUrl = null;
+const songSeconds = () => (onlyThis.checked ? passesOf(S()) : song.strophen.reduce((n, st) => n + passesOf(st), 0)) * STEPS * stepLen();
+function pickMime(){ return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find(m => window.MediaRecorder?.isTypeSupported?.(m)) || ''; }
+vRec.addEventListener('click', () => {
+  if (vRecorder){ vRecorder.stop(); return; }
+  if (!stage.captureStream || !window.MediaRecorder){ tell('😕 Dieser Browser kann leider keine Videos aufnehmen. Probier es in Firefox oder Chrome.'); return; }
+  audio(); if (playing) stop();
+  const dest = ctx.createMediaStreamDestination(); comp.connect(dest);
+  const stream = new MediaStream([...stage.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const mime = pickMime(), chunks = [];
+  vRecorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 4e6 } : undefined);
+  vRecorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  vRecorder.onstop = () => {
+    clearTimeout(vStopTimer); comp.disconnect(dest); stream.getTracks().forEach(t => t.stop());
+    const type = vRecorder.mimeType || mime || 'video/webm'; vRecorder = null;
+    if (playing) stop();
+    vRec.classList.remove('on'); vRec.innerHTML = '<span>🔴</span> Video aufnehmen';
+    if (vUrl) URL.revokeObjectURL(vUrl);
+    vUrl = URL.createObjectURL(new Blob(chunks, { type }));
+    vVideo.src = vUrl; vDown.href = vUrl;
+    vDown.download = `${song.name.replace(/[^\wäöüÄÖÜß -]/g, '').trim() || 'geheim-video'}.${type.includes('mp4') ? 'mp4' : 'webm'}`;
+    vResult.hidden = false; vInfo.textContent = '✅ Dein Video ist fertig! Schau es dir unten an oder lade es herunter.';
+    vResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  vRecorder.start(250);
+  vRec.classList.add('on'); vRec.innerHTML = '<span>⏹</span> Aufnahme stoppen';
+  vInfo.textContent = '🔴 Video läuft … Es hört nach einem ganzen Durchgang deines Lieds von selbst auf.';
+  start();
+  vStopTimer = setTimeout(() => vRecorder?.stop(), (songSeconds() + 1.2) * 1000);
+});
+
+requestAnimationFrame(drawStage);
+
+
+renderAll();
+</script>
+<script>
+// Als App installierbar machen (geht nur über https:// oder auf diesem Computer)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
