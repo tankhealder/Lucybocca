@@ -1098,7 +1098,7 @@ $('#nameOk').onclick = () => {
 $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#nameOk').click(); });
 
 /* ================= Pappadin: gemischt lernen wie mit Karteikarten =================
-   Jedes Wort hat 3 Sterne. Richtig = +1 Stern, falsch = −1 Stern. Mit 3 Sternen ist das Wort erst einmal fertig
+   Jedes Wort hat 3 Sterne. Richtig = +1 Stern, falsch = Sterne bleiben. Mit 3 Sternen ist das Wort erst einmal fertig
    und kommt nach einer Woche einmal zur Kontrolle zurück. Wörter mit wenig Sternen kommen öfter dran.
    Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Präsens-Endungen untereinander */
 const PAP_WEEK = 7 * 864e5;
@@ -1292,7 +1292,6 @@ function papDone2(ok){
   const w = PQ.w, q = papOf(w.id), was = Math.min(q.s, 3);
   PQ.done = true;
   if (ok){ q.s = Math.min(3, was + 1); if (q.s === 3) q.t = Date.now(); }
-  else q.s = Math.max(0, was - 1);
   save(); if (ok && q.s === 3) papAward();
   $('#pStars').textContent = starRow(q.s);
   const solution = `<b>${esc(w.forms)}</b> = <b>${esc(w.de)}</b>` + (w.grp === 'ao' ? ' <span class="tag">Adjektiv</span>' : w.grp !== 'w' ? ` <span class="tag">${GROUP[w.grp]}</span>` : '');
@@ -1302,7 +1301,7 @@ function papDone2(ok){
     SFX.ok(); const r = $('#pcard').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 20, q.s === 3 ? 50 : 20);
   } else {
     $('#pcard').className = 'qcard bad'; $('#pcard').classList.add('shake'); setTimeout(() => $('#pcard').classList.remove('shake'), 400);
-    $('#pFeedback').innerHTML = (was > 0 ? 'Schade, ein Stern weniger. ' : 'Nicht schlimm! ') + 'Richtig ist: ' + solution + ' 💪';
+    $('#pFeedback').innerHTML = 'Nicht schlimm! ' + 'Richtig ist: ' + solution + ' 💪';
     SFX.no();
   }
   $('#pAsk').hidden = true; $('#pNextRow').hidden = false; $('#pNext').focus({ preventScroll:true });
