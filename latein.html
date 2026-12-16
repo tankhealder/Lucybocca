@@ -276,7 +276,7 @@ body.disco .word{animation:ddance2 1.4s ease-in-out infinite}
 <div class="modal" id="codesModal"><div class="mcard">
   <div class="big">🎁</div>
   <h2>Codes für MathPets</h2>
-  <p>In jeder Lektion gibt es alle 10 % gelernter Wörter eine <b>🪩 Discokugel</b> – tipp oben rechts auf 🪩 und feier eine Party! Die Sonderpreise jeder Lektion gibt es als Code: in MathPets 🧰 → <b>🎁 Code einlösen</b>.</p>
+  <p>Alle <b>10 Minuten Lernen</b> bei „Los geht's!“ gibt es eine <b>🪩 Discokugel</b> – tipp auf der Startseite auf 🪩 und feier eine Party! Die Sonderpreise jeder Lektion gibt es als Code: in MathPets 🧰 → <b>🎁 Code einlösen</b>.</p>
   <div class="list" id="codesList"></div>
   <div class="btns"><button class="btn" data-close>Schließen</button></div>
 </div></div>
@@ -620,7 +620,7 @@ const LESSONS = [
     ['non ignorare','non ignorare','genau kennen, genau wissen','w'],
     ['tamen','tamen','trotzdem','w'],
     ['putare','putare','glauben, meinen, für etwas halten','a',['puto']],
-    ['laborare','laborare','sich bemühen, arbeiten, in Schwierigkeiten sein, leiden','a',['laboro']],
+    ['laborare','laborare','arbeiten','a',['laboro']],
     ['ludere','ludere, ludo','spielen','kons',['ludo']],
     ['officium','officium, officii (n.)','Dienst, Pflicht, Pflichterfüllung','o:n:officii'],
     ['facere','facere, facio','tun, machen','gem',['facio']],
@@ -663,7 +663,7 @@ if (!G.name){ try { G.name = JSON.parse(localStorage.getItem('geo-v1'))?.name ||
 // neue Lektionen sind beim ersten Öffnen gleich mit ausgewählt; alte/unbekannte fliegen raus
 // immer eine Lektion; beim Öffnen ist die neueste ausgewählt. Fortschritt, Sterne und Preise gelten pro Lektion.
 G.lesson = LESSONS[LESSONS.length - 1].id; G.lessons = [G.lesson];
-G.disco = G.disco || {}; // Discokugeln für MathPets: pro Lektion 0–10 (alle 10 % gelernter Wörter eine)
+G.disco = G.disco || {}; // verdiente Discokugeln: zeit = alle 10 Minuten Lernen eine; Lektions-Einträge und willkommen sind ältere Geschenke, die bleiben
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
 const know = id => G.k[id] ||= { ld:0, dl:0, gr:0, row:0 };
 const hasGroup = w => w.grp !== 'w'; // Verben und Nomen haben eine Konjugation/Deklination
@@ -827,7 +827,7 @@ const codeRows = (lesson) => LAT_CODES.filter(c => c.lesson === lesson).map(c =>
   ? `<div class="row"><span class="p">${c.e}</span><span class="n">${c.what}<br><span class="code">${c.code}</span></span><button class="copy" data-code="${c.code}">📋</button></div>`
   : `<div class="row locked"><span class="p">🔒</span><span class="n">${c.what}<small>${c.need * 100} % der Wörter mit ⭐⭐⭐</small></span></div>`).join('');
 function openCodes(){
-  const disco = [...LESSONS].reverse().map(L => `<div class="row"><span class="p">🪩</span><span class="n">${L.title}<small>${G.disco[L.id] || 0} von 10 Discokugeln</small></span></div>`).join('');
+  const disco = `<div class="row"><span class="p">🪩</span><span class="n">${discoLeft()} Discokugel${discoLeft() === 1 ? '' : 'n'} übrig<small>nächste nach ${discoMin()} Min. Lernen</small></span></div>`;
   $('#codesList').innerHTML = disco + [...LESSONS].reverse().filter(L => LAT_CODES.some(c => c.lesson === L.id))
     .map(L => `<p style="margin:10px 0 2px;font-weight:700;color:var(--ink)">${L.title}: Sonderpreise</p>` + codeRows(L.id)).join('');
   $('#codesModal').classList.add('open');
@@ -1106,13 +1106,7 @@ const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
 // Preise pro Lektion: Anteil der Wörter einer Lektion, die schon einmal ⭐⭐⭐ hatten (t > 0)
 const lessonWords = id => WORDS.filter(w => w.lesson === id);
 const papMastered = (id = G.lesson) => { const all = lessonWords(id); return all.length ? all.filter(w => papOf(w.id).t > 0).length / all.length : 0; };
-const discoOf = (id = G.lesson) => Math.min(10, Math.floor(papMastered(id) * 10 + 1e-9)); // alle 10 % eine Discokugel
 function papAward(){
-  const got = discoOf(), had = G.disco[G.lesson] || 0;
-  if (got > had){ // neue Discokugeln – MathPets holt sie sich auf diesem Gerät automatisch
-    G.disco[G.lesson] = got; save();
-    setTimeout(() => { SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 60); toast(`🪩 ${got - had > 1 ? (got - had) + ' neue Discokugeln' : 'Neue Discokugel'}! Tipp oben rechts auf 🪩 für eine Party! (${got}/10 in dieser Lektion)`); discoHud(); }, 700);
-  }
   const pct = papMastered(G.lesson), fresh = LAT_CODES.filter(c => c.lesson === G.lesson && pct >= c.need && !G.codes.includes(c.key));
   if (!fresh.length) return;
   G.codes = [...G.codes, ...fresh.map(c => c.key)]; save();
@@ -1132,6 +1126,20 @@ const discoLeft = () => Math.max(0, Object.values(G.disco || {}).reduce((a, n) =
 function discoHud(){ const n = discoLeft(); $('#discoN').textContent = n; $('#discoBtn').classList.toggle('has', n > 0); }
 let discoTimer = null;
 const PARTY_MS = 10000;
+/* Alle 10 Minuten Lernzeit eine Discokugel. Es zählt nur, wenn bei „Los geht's!“ eine Aufgabe offen ist und die Seite
+   im Vordergrund ist – pro Aufgabe höchstens 1 Minute, damit liegen lassen nichts bringt. Restzeit bleibt in G.learnS. */
+const DISCO_S = 600;
+const discoMin = () => Math.max(1, Math.ceil((DISCO_S - (G.learnS || 0)) / 60));
+setInterval(() => {
+  if (document.hidden || !$('#pap').classList.contains('active') || !PQ || PQ.done) return;
+  if ((PQ.secs = (PQ.secs || 0) + 1) > 60) return;
+  G.learnS = (G.learnS || 0) + 1;
+  if (G.learnS >= DISCO_S){
+    G.learnS -= DISCO_S; G.disco.zeit = (G.disco.zeit || 0) + 1; discoHud();
+    SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 60); toast('🪩 10 Minuten gelernt – neue Discokugel! Auf der Startseite auf 🪩 tippen für eine Party!');
+  }
+  save();
+}, 1000);
 /* Discomusik (124 BPM): Bassdrum, Klatschen, Hi-Hats, Funk-Bass, Akkord-Stabs und eine Melodie – alles im Voraus geplant */
 function discoMusic(len){
   if (!G.sound) return () => {};
@@ -1166,7 +1174,7 @@ function discoMusic(len){
 }
 $('#discoBtn').onclick = () => {
   if (document.body.classList.contains('disco')) return;
-  if (!discoLeft()){ SFX.no(); toast('Noch keine Discokugel – lerne Wörter bis ⭐⭐⭐! Alle 10 % gibt es eine 🪩'); return; }
+  if (!discoLeft()){ SFX.no(); toast(`Noch keine Discokugel – lerne bei „Los geht's!“, alle 10 Minuten gibt es eine 🪩 (nächste in ${discoMin()} Min.)`); return; }
   G.discoUsed = (G.discoUsed || 0) + 1; save(); discoHud();
   const fx = document.createElement('div'); fx.className = 'discofx';
   fx.innerHTML = '<div class="beams"></div><div class="beams b2"></div><div class="flash"></div>';
@@ -1196,9 +1204,8 @@ $('#discoBtn').onclick = () => {
 };
 function papRender(){
   const all = pool(), done = all.filter(papDone).length;
-  const d = G.disco[G.lesson] || 0;
   $('#papInfo').textContent = (all.length && done === all.length ? 'Alles gelernt! 🎉 Tippe für eine neue Runde' : `${done} von ${all.length} Wörtern mit ⭐⭐⭐`)
-    + ` · 🪩 ${d}/10` + (d < 10 ? ` (nächste bei ${(d + 1) * 10} %)` : '');
+    + ` · 🪩 nächste in ${discoMin()} Min.`;
 }
 function startPap(){
   if (!papList().length){
@@ -1320,7 +1327,6 @@ document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => {
 });
 $('#homeBtn').onclick = () => { closeModals(); show('menu'); };
 $('#soundBtn').onclick = () => { G.sound = !G.sound; save(); renderMenu(); if (G.sound) SFX.hee(); };
-LESSONS.forEach(L => { const d = discoOf(L.id); if (d > (G.disco[L.id] || 0)) G.disco[L.id] = d; }); save(); // schon Gelerntes zählt gleich
 if (!G.discoGift){ // einmaliges Willkommensgeschenk: 3 Discokugeln (auch für alle, die die Seite schon kannten)
   G.discoGift = true; G.disco.willkommen = 3; save();
   setTimeout(() => { SFX.win(); confetti(innerWidth - 60, 120, 40); toast('🎁 Willkommensgeschenk: 3 Discokugeln! Tipp auf 🪩 für eine Party!'); }, 800);
