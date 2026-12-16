@@ -584,7 +584,7 @@ function petSVG(type, acc = {}){
 /* ================= Vokabeln =================
    Neue Lektion: einfach unten in LESSONS dazuschreiben.
    [Latein (Grundform), so steht es in der Liste, Deutsch (Bedeutungen mit Komma), Gruppe, weitere richtige lateinische Formen]
-   Gruppen: a/e/kons/gem/unr = Konjugationen, ad/o/3 = Deklinationen (a-, o-, 3.; mit Geschlecht m/f/n und Genitiv),
+   Gruppen: a/e/kons/gem/unr = Konjugationen, ad/o/3 = Deklinationen (a-, o-, konsonantische; mit Geschlecht m/f/n und Genitiv),
    ao = Adjektiv der a-/o-Deklination (-us, -a, -um), w = kleines Wort / Wendung */
 const LESSONS = [
   { id:'v1l8', title:'VIVA 1 · Lektion 8', words:[
@@ -645,7 +645,7 @@ const LESSONS = [
   ]},
 ];
 const GROUP = { a:'a-Konjugation', e:'e-Konjugation', kons:'konsonantische Konjugation', gem:'gemischte Konjugation', unr:'unregelmäßig',
-  ad:'a-Deklination', o:'o-Deklination', 3:'3. Deklination', ao:'a-/o-Deklination', w:'kleines Wort' };
+  ad:'a-Deklination', o:'o-Deklination', 3:'konsonantische Deklination', ao:'a-/o-Deklination', w:'kleines Wort' };
 const isDekl = g => ['ad','o','3','ao'].includes(g); // Nomen und Adjektive: Deklination
 const GENUS = { m:'maskulin (m.)', f:'feminin (f.)', n:'neutrum (n.)' };
 const WORDS = LESSONS.flatMap(L => L.words.map(([la, forms, de, g, alt, note]) => {
@@ -728,10 +728,10 @@ function deAnswers(w){
   });
   return [...out].filter(Boolean);
 }
-// Eingetippte Gruppe erkennen: „a“, „a-Konjugation“, „konsonantisch“, „3. Dekl.“, „unregelmäßig“ … (kleine Tippfehler okay)
+// Eingetippte Gruppe erkennen: „a“, „a-Konjugation“, „konsonantisch“, „konsonantische Deklination“, „3. Dekl.“, „unregelmäßig“ … (kleine Tippfehler okay)
 const GROUP_NAMES = { a:['a','akonjugation','akonj'], e:['e','ekonjugation','ekonj'], kons:['kons','konsonantisch','konsonantischekonjugation','konsonantischekonj'],
   gem:['gem','gemischt','gemischtekonjugation','gemischtekonj'], unr:['unr','unregelmaessig','unregelmaessigesverb','irregulaer'],
-  o:['o','odeklination','odekl'], 3:['3','3deklination','3dekl','drittedeklination','dritte'],
+  o:['o','odeklination','odekl'], 3:['3','3deklination','3dekl','drittedeklination','dritte','konsonantischedeklination','konsonantischedekl','konsdeklination','konsdekl'],
   ad:['adeklination','adekl'], ao:['ao','aodeklination','aodekl','aundodeklination','aundo','aoder','aoderodeklination'] };
 function groupOf(input){
   const v = input.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]/g,'');
@@ -941,6 +941,7 @@ function submitGram(){
   let g = groupOf(v);
   if (!g){ toast('Das kenne ich nicht 🤔 Schreib z. B. „a-Konjugation“ oder „o-Deklination“'); $('#ansInput').select(); return; }
   if (isDekl(Q.w.grp) && g === 'a') g = 'ad'; // bei Nomen heißt „a“ a-Deklination
+  if (isDekl(Q.w.grp) && g === 'kons') g = '3'; // bei Nomen heißt „konsonantisch“ konsonantische Deklination
   gramDone(g === Q.w.grp, g);
 }
 function gramDone(ok, given){
@@ -1099,7 +1100,7 @@ $('#nameInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#na
 /* ================= Pappadin: gemischt lernen wie mit Karteikarten =================
    Jedes Wort hat 3 Sterne. Richtig = +1 Stern, falsch = −1 Stern. Mit 3 Sternen ist das Wort erst einmal fertig
    und kommt nach einer Woche einmal zur Kontrolle zurück. Wörter mit wenig Sternen kommen öfter dran.
-   Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Deutsch → Latein eintippen, 3) Präsens-Endungen untereinander */
+   Aufgaben: 1) Latein → deutsche Bedeutung (+ Gruppe) auswählen, 2) Präsens-Endungen untereinander */
 const PAP_WEEK = 7 * 864e5;
 const papOf = id => (G.pap ||= {})[id] ||= { s:0, t:0 };
 // Preise pro Lektion: Anteil der Wörter einer Lektion, die schon einmal ⭐⭐⭐ hatten (t > 0)
@@ -1124,7 +1125,7 @@ const CONJ = { // Präsens-Endungen (ohne Stamm) – Stamm = Infinitiv ohne -are
   kons:['o','is','it','imus','itis','unt'], gem:['io','is','it','imus','itis','iunt'] };
 const PERS = ['1. Sg. (ich)','2. Sg. (du)','3. Sg. (er/sie/es)','1. Pl. (wir)','2. Pl. (ihr)','3. Pl. (sie)'];
 const stemOf = w => w.la.replace(/(are|ere)$/, '');
-const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3','ao'];
+const VERB_G = ['a','e','kons','gem','unr'], NOUN_G = ['ad','o','3']; // a-/o-Deklination (Adjektive) wird nicht abgefragt
 let PQ = null, papLast = null;
 /* 🪩 Discokugeln: verdient pro Lektion (G.disco), verbraucht insgesamt (G.discoUsed) */
 const discoLeft = () => Math.max(0, Object.values(G.disco || {}).reduce((a, n) => a + n, 0) - (G.discoUsed || 0));
@@ -1213,12 +1214,13 @@ function papPick(){
   for (let i = 0; i < list.length; i++){ r -= Math.max(0, wt[i]); if (r <= 0) return list[i]; }
   return list[0];
 }
+const askGrp = w => w.grp !== 'w' && w.grp !== 'ao'; // Adjektive: nur die Übersetzung, keine Deklination
 const starRow = n => '⭐'.repeat(n) + '☆'.repeat(3 - n);
 function papNext(){
   const w = papPick();
   if (!w){ SFX.win(); confetti(innerWidth / 2, innerHeight / 3, 70); toast('Alle Wörter mit 3 Sternen! Optime! 🎉'); show('menu'); return; }
   papLast = w.id;
-  const kinds = ['mc', 'type'];
+  const kinds = ['mc'];
   if (CONJ[w.grp]) kinds.push('conj');
   const kind = pick(kinds);
   PQ = { w, kind, done:false };
@@ -1226,24 +1228,20 @@ function papNext(){
   $('#papProg').textContent = `${done} / ${all.length} gelernt`;
   $('#pStars').textContent = starRow(Math.min(papOf(w.id).s, 3));
   $('#pcard').className = 'qcard'; $('#pFeedback').textContent = ''; $('#pNextRow').hidden = true; $('#pAsk').hidden = false; $('#pOk').hidden = false;
-  $('#pWord').classList.toggle('de', kind === 'type');
+  $('#pWord').classList.remove('de');
   let body = '';
   if (kind === 'mc'){
-    $('#pType').textContent = 'Was heißt das? Wähle die richtige Übersetzung' + (w.grp !== 'w' ? ' und die Gruppe' : '') + '.';
+    $('#pType').textContent = 'Was heißt das? Wähle die richtige Übersetzung' + (askGrp(w) ? ' und die Gruppe' : '') + '.';
     $('#pWord').textContent = w.forms; $('#pForms').innerHTML = '';
     // richtige + 5 andere deutsche Bedeutungen, alphabetisch
     const others = shuffle(WORDS.filter(o => o.de !== w.de)).map(o => o.de).filter((d, i, a) => a.indexOf(d) === i).slice(0, 5);
     const opts = [w.de, ...others].sort((a, b) => a.localeCompare(b, 'de'));
     body += `<div class="plabel">Übersetzung</div><div class="pchoices" data-q="de">${opts.map(o => `<button class="choice" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
-    if (w.grp !== 'w'){
+    if (askGrp(w)){
       const g = VERB_G.includes(w.grp) ? VERB_G : NOUN_G;
       body += `<div class="plabel">${VERB_G.includes(w.grp) ? 'Konjugation' : 'Deklination'}</div><div class="pchoices" data-q="grp">${g.map(x => `<button class="choice" data-v="${x}">${GROUP[x]}</button>`).join('')}</div>`;
     }
     PQ.sel = {};
-  } else if (kind === 'type'){
-    $('#pType').textContent = 'Wie heißt das auf Latein?';
-    $('#pWord').textContent = w.de; $('#pForms').innerHTML = w.grp === 'w' ? '' : `<span class="tag">${w.grp === 'ao' ? 'Adjektiv' : isDekl(w.grp) ? 'Nomen' : 'Verb'}</span>`;
-    body = `<div class="answer"><input id="pInput" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="auf Latein …"></div>`;
   } else {
     $('#pType').textContent = 'Konjugiere im Präsens – schreib die Endungen untereinander.';
     $('#pWord').textContent = w.la; $('#pForms').innerHTML = `<span class="tag">${GROUP[w.grp]} · ${esc(w.de)}</span>`;
@@ -1264,16 +1262,12 @@ function papCheck(){
   if (!PQ || PQ.done) return;
   const w = PQ.w; let ok = true;
   if (PQ.kind === 'mc'){
-    if (!PQ.sel.de || (w.grp !== 'w' && !PQ.sel.grp)){ toast(w.grp !== 'w' ? 'Wähle eine Übersetzung und eine Gruppe aus ✏️' : 'Wähle eine Übersetzung aus ✏️'); return; }
+    if (!PQ.sel.de || (askGrp(w) && !PQ.sel.grp)){ toast(askGrp(w) ? 'Wähle eine Übersetzung und eine Gruppe aus ✏️' : 'Wähle eine Übersetzung aus ✏️'); return; }
     document.querySelectorAll('#pBody .pchoices').forEach(box => {
       const right = box.dataset.q === 'de' ? w.de : w.grp;
       box.querySelectorAll('.choice').forEach(c => { c.classList.remove('sel'); if (c.dataset.v === right) c.classList.add('ok'); else if (c.dataset.v === PQ.sel[box.dataset.q]) c.classList.add('no'); });
     });
-    ok = PQ.sel.de === w.de && (w.grp === 'w' || PQ.sel.grp === w.grp);
-  } else if (PQ.kind === 'type'){
-    const v = $('#pInput').value; if (!norm(v)){ $('#pInput').focus(); return; }
-    const r = check(w, 'dl', v); ok = !!r; PQ.close = r === 'close';
-    $('#pInput').disabled = true;
+    ok = PQ.sel.de === w.de && (!askGrp(w) || PQ.sel.grp === w.grp);
   } else {
     const ins = [...document.querySelectorAll('#pBody input')];
     if (ins.some(i => !i.value.trim())){ ins.find(i => !i.value.trim()).focus(); toast('Füll alle sechs Zeilen aus ✏️'); return; }
@@ -1294,15 +1288,14 @@ function papDone2(ok){
   else q.s = Math.max(0, was - 1);
   save(); if (ok && q.s === 3) papAward();
   $('#pStars').textContent = starRow(q.s);
-  const solution = `<b>${esc(w.forms)}</b> = <b>${esc(w.de)}</b>` + (w.grp !== 'w' ? ` <span class="tag">${GROUP[w.grp]}</span>` : '');
+  const solution = `<b>${esc(w.forms)}</b> = <b>${esc(w.de)}</b>` + (w.grp === 'ao' ? ' <span class="tag">Adjektiv</span>' : w.grp !== 'w' ? ` <span class="tag">${GROUP[w.grp]}</span>` : '');
   if (ok){
     $('#pcard').className = 'qcard good';
-    $('#pFeedback').innerHTML = (q.s === 3 ? 'Optime! ⭐⭐⭐ – das Wort kannst du! ' : PQ.close ? 'Fast richtig geschrieben! ' : pick(['Bene! ','Richtig! ','Super! '])) + solution;
+    $('#pFeedback').innerHTML = (q.s === 3 ? 'Optime! ⭐⭐⭐ – das Wort kannst du! ' : pick(['Bene! ','Richtig! ','Super! '])) + solution;
     SFX.ok(); const r = $('#pcard').getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 20, q.s === 3 ? 50 : 20);
   } else {
     $('#pcard').className = 'qcard bad'; $('#pcard').classList.add('shake'); setTimeout(() => $('#pcard').classList.remove('shake'), 400);
     $('#pFeedback').innerHTML = (was > 0 ? 'Schade, ein Stern weniger. ' : 'Nicht schlimm! ') + 'Richtig ist: ' + solution + ' 💪';
-    if (PQ.kind === 'type'){ const i = $('#pInput'); i.value = w.forms; i.disabled = true; i.style.borderColor = 'var(--good, #4caf50)'; i.style.background = '#e6f7e6'; }
     SFX.no();
   }
   $('#pAsk').hidden = true; $('#pNextRow').hidden = false; $('#pNext').focus({ preventScroll:true });
@@ -1312,7 +1305,6 @@ $('#pShow').onclick = () => {
   if (!PQ || PQ.done) return;
   const w = PQ.w;
   if (PQ.kind === 'mc') document.querySelectorAll('#pBody .pchoices').forEach(box => box.querySelectorAll('.choice').forEach(c => { if (c.dataset.v === (box.dataset.q === 'de' ? w.de : w.grp)) c.classList.add('ok'); }));
-  if (PQ.kind === 'type'){ $('#pInput').value = w.la; $('#pInput').disabled = true; }
   if (PQ.kind === 'conj') document.querySelectorAll('#pBody input').forEach((inp, i) => { inp.disabled = true; inp.nextElementSibling.textContent = stemOf(w) + CONJ[w.grp][i]; });
   papDone2(false);
 };
